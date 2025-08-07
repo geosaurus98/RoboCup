@@ -10,6 +10,17 @@ void bluetooth_setup() {
   Serial.println("System Initialized. Bluetooth ready.");
 }
 
+BTCommand parseCommand(const String& cmd) {
+  String upperCmd = cmd;
+  upperCmd.trim();
+  upperCmd.toUpperCase();
+
+  if (upperCmd == "ADD") return BTCommand::ADD;
+  if (upperCmd == "MINUS") return BTCommand::MINUS;
+  return BTCommand::UNKNOWN;
+}
+
+
 // ====== Bluetooth Task Loop ======
 void bluetooth_task() {
   // ---- Handle Incoming Bluetooth Data ----
@@ -33,19 +44,21 @@ void bluetooth_task() {
 }
 
 // ====== Command Processor ======
-void processCommand(String cmd) {
-  cmd.trim();                         // Remove whitespace
-  cmd.toUpperCase();                 // Normalize to uppercase for comparison
+void processCommand(const String& cmd) {
+  BTCommand commandType = parseCommand(cmd);
 
   Serial.print("Received command: ");
   Serial.println(cmd);
 
-  // ---- Command Handlers ----
-  if (cmd == "ADD") {
-    sensors.increaseColourThreshold();
-  } else if (cmd == "MINUS") {
-    sensors.decreaseColourThreshold();
-  } else {
-    Serial.println("Unknown command. Use 'ADD' to increase threshold or 'MINUS' to decrease.");
+  switch (commandType) {
+    case BTCommand::ADD:
+      sensors.increaseColourThreshold();
+      break;
+    case BTCommand::MINUS:
+      sensors.decreaseColourThreshold();
+      break;
+    default:
+      Serial.println("Unknown command. Use 'ADD' to increase threshold or 'MINUS' to decrease.");
+      break;
   }
 }

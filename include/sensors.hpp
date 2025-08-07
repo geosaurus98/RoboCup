@@ -61,6 +61,17 @@ private:
     // ---- Metal Detection ----
     bool metalDetected;
 
+    void initBuses();
+    void disableTOFSensors();
+    void initVL53L0XSensors();
+    void initVL53L1XSensors();
+    void initSwitches();
+    void initIMU();
+    void initColourSensor();
+    void initInductiveSensor();
+
+
+
 public:
     // ---- Global Constants ----
     #define SET_POINT 3000

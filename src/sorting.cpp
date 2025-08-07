@@ -5,7 +5,7 @@ Sorting sorter;
 
 // ====== Periodic Task Entry Point ======
 void sortingTask() {
-    sorter.testForWeight();
+    sorter.runFSM();
 }
 
 // ====== Setup ======
@@ -28,30 +28,33 @@ void Sorting::update() {
     }
 }
 
+void Sorting::setState(sortingState newState) {
+    if (newState != currentSortingState) {
+        Serial.printf("[SORTING FSM] %s → %s\n", sortingStateToString(currentSortingState), sortingStateToString(newState));    }
+    currentSortingState = newState;
+}
+
+
 // ====== Sorting FSM Handler ======
-void Sorting::testForWeight() {
+void Sorting::runFSM() {
     update();
 
     switch (currentSortingState) {
         // --- Idle state ---
         case sortingState::Waiting:
             if (metalDetected || weightDetected) {
-                currentSortingState = sortingState::Positioning;
+                setState(sortingState::Positioning);
             }
             break;
 
         // --- Align weight into position ---
         case sortingState::Positioning:
-            if (!positioning) {
-                positionStartTime = currentTime;
-                positioning = true;
-            }
-            sorter.positionWeight();
-            if (currentTime - positionStartTime >= POSITIONING_PERIOD) {
+            positionWeight();
+            if (handleTimedAction(positioning, positionStartTime, POSITIONING_PERIOD)) {
                 if (metalDetected) {
-                    currentSortingState = sortingState::Deposit;
+                    setState(sortingState::Deposit);
                 } else if (weightDetected) {
-                    currentSortingState = sortingState::Drop;
+                    setState(sortingState::Drop);
                 }
                 positioning = false;
             }
@@ -59,67 +62,57 @@ void Sorting::testForWeight() {
 
         // --- Deposit metal weight ---
         case sortingState::Deposit:
-            if (!depositing) {
-                depositStartTime = currentTime;
-                depositing = true;
-            }
-            sorter.depositWeight();
+            depositWeight();
 
-            if (currentTime - depositStartTime >= DEPOSIT_PERIOD) {
+            if (handleTimedAction(depositing, depositStartTime, DEPOSIT_PERIOD)) {
                 weightCount++;
-                currentSortingState = sortingState::ClearWeight;
+                setState(sortingState::ClearWeight);
             }
             break;
 
-        // --- Drop dummy weight ---
+
+        // --- Drop dummy weight --- 
         case sortingState::Drop:
-            if (!dropping) {
-                dropStartTime = currentTime;
-                dropping = true;
-            }
-            sorter.dropWeight();
-
-            if (currentTime - dropStartTime >= DROP_PERIOD) {
-                currentSortingState = sortingState::ClearWeight;
+            dropWeight();
+            if (handleTimedAction(dropping, dropStartTime, DROP_PERIOD)) {
+                setState(sortingState::ClearWeight);
             }
             break;
-        case sortingState::ClearWeight:
-            if (!clearing) {
-                clearStartTime = currentTime;
-                clearing = true;
-            }
-            clearWeight();
 
-            if (currentTime - clearStartTime >= DROP_PERIOD) {
+
+        case sortingState::ClearWeight:
+            clearWeight();
+            if (handleTimedAction(clearing, clearStartTime, DROP_PERIOD)) {
                 reset();
                 if (weightCount > 2) {
-                    currentSortingState = sortingState::DumpWeight;
+                    setState(sortingState::DumpWeight);
                 } else {
-                    currentSortingState = sortingState::Waiting;
+                    setState(sortingState::Waiting);
                 }
-            }
+            } 
             break;
 
         // --- Open gate to dump collected weights ---
         case sortingState::DumpWeight:
-           
-            if (!dumping) {
-                dumpStartTime = currentTime;
-                dumping = true;
-            }
             movement.openGate();
-
-            if (currentTime - dumpStartTime >= DUMP_PERIOD) {
+            if (handleTimedAction(dumping, dumpStartTime, DUMP_PERIOD)) {
                 movement.closeGate();
                 weightCount = 0;
-                currentSortingState = sortingState::Waiting;
+                setState(sortingState::Waiting);
                 reset();
-            }
-
-            
+            }          
             break;
     }
 }
+
+bool Sorting::handleTimedAction(bool &flag, unsigned long &startTime, uint32_t duration) {
+    if (!flag) {
+        startTime = currentTime;
+        flag = true;
+    }
+    return (currentTime - startTime >= duration);
+}
+
 
 // ====== Action Functions ======
 void Sorting::depositWeight() {
@@ -154,6 +147,7 @@ void Sorting::reset() {
     depositing = false;
     dropping = false;
     dumping = false;
+
 }
 
 sortingState Sorting::getCurrentSortingState() {
@@ -162,4 +156,17 @@ sortingState Sorting::getCurrentSortingState() {
 
 int Sorting::getWeightCount() {
     return weightCount;
+}
+
+// ---- String Representation ----
+const char* Sorting::sortingStateToString(sortingState currentSortingState) {
+    switch (currentSortingState) {
+        case sortingState::Deposit:     return "Deposit";
+        case sortingState::Drop:        return "Drop";
+        case sortingState::Waiting:     return "Waiting";
+        case sortingState::DumpWeight:  return "Dumping";
+        case sortingState::Positioning: return "Positioning";
+        case sortingState::ClearWeight: return "ClearWeight";
+        default:                        return "Unknown";
+    }
 }

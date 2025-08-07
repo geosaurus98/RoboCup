@@ -11,6 +11,16 @@
 #define BT Serial7
 // ============================================
 
+// Enum to represent Bluetooth commands
+enum class BTCommand {
+  ADD,
+  MINUS,
+  UNKNOWN
+};
+
+// Converts a string to a BTCommand enum
+BTCommand parseCommand(const String& cmd);
+
 // ====== Function Declarations ======
 // Initializes the Bluetooth module
 void bluetooth_setup();
@@ -19,10 +29,13 @@ void bluetooth_setup();
 void bluetooth_task();
 
 // Parses and responds to commands received via Bluetooth
-void processCommand(String cmd);
+void processCommand(const String& cmd);
 
 // ====== External Sensor Instance ======
 // Reference to global sensor management object
 extern Sensors sensors;
+
+
+
 
 #endif  // BLUETOOTH_H

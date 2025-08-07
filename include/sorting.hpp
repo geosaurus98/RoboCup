@@ -48,20 +48,22 @@ private:
     unsigned long dumpStartTime = 0;
     unsigned long positionStartTime = 0;
     unsigned long clearStartTime = 0;
-
-    // ---- Current FSM State ----
+    
     sortingState currentSortingState = sortingState::Waiting;
 
+    
+    
 public:
     // ---- Main Sorting Logic ----
     void update();
 
     // ---- Action Functions ----
-    void testForWeight();       // Check sensors for real weight
+    void runFSM();       // Check sensors for real weight
     void depositWeight();       // Place weight into holding zone
     void dropWeight();          // Drop into goal
     void positionWeight();      // Prepare position before deposit
     void clearWeight();
+    bool handleTimedAction(bool &flag, unsigned long &startTime, uint32_t duration);
 
     // ---- Setup & Reset ----
     void setup();
@@ -71,17 +73,9 @@ public:
     int getWeightCount();
     sortingState getCurrentSortingState();
 
-    // ---- String Representation ----
-    const char* sortingStateToString(sortingState currentSortingState) {
-        switch (currentSortingState) {
-            case sortingState::Deposit:     return "Deposit";
-            case sortingState::Drop:        return "Drop";
-            case sortingState::Waiting:     return "Waiting";
-            case sortingState::DumpWeight:  return "Dumping";
-            case sortingState::Positioning: return "Positioning";
-            default:                        return "Unknown";
-        }
-    }
+    void setState(sortingState newState);
+
+    const char* sortingStateToString(sortingState currentSortingState);
 };
 
 // ====== Global Instance ======

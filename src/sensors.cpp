@@ -18,44 +18,62 @@ void sensorTask() {
 
 // ====== Setup & Initialization ======
 void Sensors::setup() {
+    initBuses();
+    disableTOFSensors();
+    initVL53L0XSensors();
+    initVL53L1XSensors();
+    initSwitches();
+    initIMU();
+    initColourSensor();
+    setBaseColour();  // Calibrate starting colour
+    initInductiveSensor();
+    bluetooth_setup();
+}
+
+void Sensors::initBuses() {
+    // Init I2C Buses
     Wire.begin();
     Wire1.begin();
     Wire.setClock(400000);  // Fast I2C
 
+    // Init IO Expander
     io.begin(SX1509_ADDRESS);
 
-    // Disable TOF sensors
+}
+
+void Sensors::disableTOFSensors() {
     for (uint8_t i = 0; i < sensorCount; i++) {
         io.pinMode(xshutPinsL0[i], OUTPUT);
         io.digitalWrite(xshutPinsL0[i], LOW);
         io.pinMode(xshutPinsL1[i], OUTPUT);
         io.digitalWrite(xshutPinsL1[i], LOW);
     }
+}
 
-    // Initialize VL53L0X sensors
+void Sensors::initVL53L0XSensors() {
     for (uint8_t i = 0; i < sensorCount; i++) {
         io.digitalWrite(xshutPinsL0[i], HIGH);
         delay(10);
         sensorsL0[i].setTimeout(500);
         if (!sensorsL0[i].init()) {
-            Serial.print("Failed to detect and initialize sensor L0 ");
-            Serial.println(i);
-            while (1);
+            Serial.printf("Sensor L0 %d failed to init. Skipping...\n", i);
+            continue;
         }
         sensorsL0[i].setMeasurementTimingBudget(40000);
         sensorsL0[i].setAddress(VL53L0X_ADDRESS_START + i);
         sensorsL0[i].startContinuous(50);
     }
+}
 
+void Sensors::initVL53L1XSensors() {
     // Initialize VL53L1X sensors
     for (uint8_t i = 0; i < sensorCount; i++) {
         io.digitalWrite(xshutPinsL1[i], HIGH);
         delay(10);
         sensorsL1[i].setTimeout(500);
         if (!sensorsL1[i].init()) {
-            Serial.print("Failed to detect and initialize sensor L1 ");
-            Serial.println(i);
-            while (1);
+            Serial.printf("Sensor L1 %d failed to init. Skipping...\n", i);
+            continue;
         }
         sensorsL1[i].setAddress(VL53L1X_ADDRESS_START + i);
         sensorsL1[i].setDistanceMode(VL53L1X::Short);
@@ -64,29 +82,34 @@ void Sensors::setup() {
         sensorsL1[i].setROISize(16, 4);
         sensorsL1[i].startContinuous(50);
     }
+}
 
+void Sensors::initSwitches() {
     io.begin(0x3E);  // IO expander for switches
     io.pinMode(SX1509_AIO6, INPUT);
     io.pinMode(SX1509_AIO5, INPUT);
+}
 
+void Sensors::initIMU() {
     if (!bno.begin()) {
-        Serial.println("NO DEVICE FOUND");
+        Serial.println("NO IMU DEVICE FOUND");
         while (1);
     }
+}
 
-    // Colour Sensor
+void Sensors::initColourSensor() {
     Serial.println("Colour Sensor Test");
     if (tcs.begin(TCS34725_ADDRESS, &Wire1)) {
         Serial.println("TCS34725 Found");
     } else {
         Serial.println("No TCS34725 found ... check your connections");
     }
-
-    setBaseColour();  // Calibrate starting colour
-    pinMode(INDUCTIVE_SENSOR_PIN, INPUT);
-
-    bluetooth_setup();
 }
+
+void Sensors::initInductiveSensor() {
+    pinMode(INDUCTIVE_SENSOR_PIN, INPUT);
+}
+
 
 // ====== Sensor Reading Functions ======
 void Sensors::readTOF() {
@@ -201,9 +224,9 @@ void Sensors::colourSensor() {
     tcs.getRawData(&r, &g, &b, &c);
     tcs.setInterrupt(true);
 
-    float nr = (float)r / c * 255.0;
-    float ng = (float)g / c * 255.0;
-    float nb = (float)b / c * 255.0;
+    float nr = (c == 0) ? 0 : (float)r / c * 255.0;
+    float ng = (c == 0) ? 0 : (float)g / c * 255.0;
+    float nb = (c == 0) ? 0 : (float)b / c * 255.0;
 
     float ct = tcs.calculateColorTemperature(r, g, b);
     float lux = tcs.calculateLux(r, g, b);
