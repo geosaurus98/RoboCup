@@ -43,12 +43,19 @@ int Navigation::getDesiredHeading() {
 
 // ====== Heading Matching Check ======
 bool Navigation::headingReached() {
-    return abs(currentHeading - desiredHeading) < HEADING_TOLERANCE;
+    int diff = currentHeading - desiredHeading;
+    // Normalize diff to [-180, 180]
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+    return abs(diff) < HEADING_TOLERANCE;
 }
 
 // ====== Rotate Relative to Current Heading ======
 bool Navigation::rotateByAngle(int angle) {
-    currentHeading = getCurrentHeading();
-    setDesiredHeading(currentHeading + angle);
+    int target = currentHeading + angle;
+    if (target > 180) target -= 360;
+    if (target < -180) target += 360;
+    setDesiredHeading(target);
     return headingReached();
 }
+
