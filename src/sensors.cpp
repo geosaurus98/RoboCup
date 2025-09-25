@@ -20,6 +20,7 @@ void sensorTask() {
     sensors.filterReadings();
     sensors.readRearTOF();
     //bluetooth_task();  
+    sensors.updateIMU();
 }
 
 // ====== Setup & Initialization ======
@@ -282,15 +283,25 @@ int32_t Sensors::minSensorIndex() {
     return idx;
 }
 
-// ====== IMU ======
-double Sensors::getAccelX() {
-    bno.getEvent(&data, Adafruit_BNO055::VECTOR_ACCELEROMETER);
-    return data.acceleration.x;
-}
+void Sensors::updateIMU() {
+    // Acceleration
+    if (bno.getEvent(&accelEvent, Adafruit_BNO055::VECTOR_ACCELEROMETER)) {
+        accel.x = accelEvent.acceleration.x;
+        accel.y = accelEvent.acceleration.y;
+        accel.z = accelEvent.acceleration.z;
+    }
 
-double Sensors::readIMUHeading() {
-    bno.getEvent(&data, Adafruit_BNO055::VECTOR_EULER);
-    currentHeading = data.orientation.x;
-    return currentHeading;
-}
+    // Euler angles
+    if (bno.getEvent(&eulerEvent, Adafruit_BNO055::VECTOR_EULER)) {
+        euler.heading = eulerEvent.orientation.x;
+        euler.pitch   = eulerEvent.orientation.y;
+        euler.roll    = eulerEvent.orientation.z;
+    }
 
+    // Gravity vector
+    if (bno.getEvent(&gravityEvent, Adafruit_BNO055::VECTOR_GRAVITY)) {
+        gravity.x = gravityEvent.acceleration.x;
+        gravity.y = gravityEvent.acceleration.y;
+        gravity.z = gravityEvent.acceleration.z;
+    }
+}
