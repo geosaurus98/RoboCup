@@ -20,7 +20,6 @@ void stateTask() {
 
 bool DriveStateController::randomiseMovement() {
     if (obstacleDetector.rampFound() || harvesterCondition == harvesterState::reallyStuck) {
-        debug.yellowLed();
         return true;
     } else {
         return false;
@@ -59,7 +58,6 @@ void DriveStateController::updateDriveState() {
     if (reversing) {
         currentDriveState = driveState::Reverse;
         if (currentTime - reverseStartTime >= REVERSE_DURATION) {
-            failSafe.reverseCountIncrement();
             reversing = false;
         }
         return;  // Skip rest while reversing
@@ -85,9 +83,11 @@ void DriveStateController::updateDriveState() {
             }
             break;
         case detectionState::wallClose:
+            debug.redLed();
             currentDriveState = driveState::Rotate;
             break;
         case detectionState::weightDetectedSide:
+            debug.yellowLed();
             currentDriveState = driveState::Rotate;
             break;
         case detectionState::weightDetectedFront:

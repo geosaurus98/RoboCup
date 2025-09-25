@@ -91,6 +91,7 @@ public:
             case detectionState::scanning:            return "Scanning";
             case detectionState::wallClose:           return "WallClose";
             case detectionState::collision:           return "Collision";
+            case detectionState::homeBase:           return "At Base";
             default:                                  return "Unknown";
         }
     }
