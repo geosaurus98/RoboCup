@@ -59,6 +59,6 @@ bool ObstacleDetection::wallToRear() {
 }
 
 bool ObstacleDetection::rampFound() {
-    return false; //(sensors.getTargetSensor(3) < RAMP_SET_POINT && sensors.getTargetSensor(2) < RAMP_SET_POINT) ||
-            //(sensors.getTargetSensor(4) < RAMP_SET_POINT && sensors.getTargetSensor(5) < RAMP_SET_POINT);
+    return (sensors.getTargetSensor(3) < RAMP_SET_POINT && sensors.getTargetSensor(2) < RAMP_SET_POINT) ||
+            (sensors.getTargetSensor(4) < RAMP_SET_POINT && sensors.getTargetSensor(5) < RAMP_SET_POINT);
 }

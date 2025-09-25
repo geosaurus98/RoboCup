@@ -22,6 +22,7 @@ private:
     #define INVERT_THRESHOLD 150              // Threshold for flipping error direction
     #define CLEAR_DISTANCE_THRESHOLD 800      // Distance considered as "clear"
     #define TURN_TOLERANCE 120
+    #define CLOSE_THRESHOLD 100
 
     #define WEIGHT_DETECTION_SCALER 8         // Weight influence on error
     #define HEADING_SCALER 300                // Heading correction scale

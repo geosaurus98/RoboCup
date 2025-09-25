@@ -32,11 +32,11 @@ void DriveStateController::updateDriveState() {
     auto currentDetectionState = detectionStateController.getCurrentDetectionState();
     
     if (randomiseMovement() || randomising) {
+        debug.greenLed();
         if (!randomising) {
             randomising = true;
             randomiseStartTime = currentTime;
         }
-        
         if (currentTime - randomiseStartTime <= REVERSE_DURATION) {
             currentDriveState = driveState::Reverse;
         } else if (currentTime - randomiseStartTime <= TURN_DURATION) {
@@ -128,6 +128,7 @@ void DetectionStateController::updateDetectionState() {
                 currentDetectionState = detectionState::scanning;
             }
             
+    
             break;
         case detectionState::scanning:
             if (weightDetector.weightDetectedFront()) {
@@ -145,7 +146,6 @@ void DetectionStateController::updateDetectionState() {
 
         case detectionState::weightDetectedSide:
             //debug.yellowLed();
-            // Trigger rotation based on which sensor detected side weight
             if (weightDetector.getDetectingSensor(0)) {
                 navigation.rotateByAngle(70);
             } else if (weightDetector.getDetectingSensor(3)) {

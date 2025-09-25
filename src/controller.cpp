@@ -84,6 +84,13 @@ void Controller::calculateTurnDirection() {
 
             if (rotating) {
                 int minSensorIndex = sensors.minSensorIndex();
+                if (sensors.getDistanceSensor(1) < CLOSE_THRESHOLD) {
+                    currentTurnDirection = turnDirection::left;
+                    return;
+                } else if (sensors.getDistanceSensor(4) < CLOSE_THRESHOLD) {
+                    currentTurnDirection = turnDirection::right;
+                    return;
+                }
 
                 if (minSensorIndex == 1 && sensors.getDistanceSensor(2) > CLEAR_DISTANCE_THRESHOLD) {
                     currentTurnDirection = turnDirection::left;

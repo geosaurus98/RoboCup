@@ -34,7 +34,7 @@ bool WeightDetection::weightDetectedSide() {
 // ====== Check if a Front Weight is Detected ======
 bool WeightDetection::weightDetectedFront() {
     //return (detectingSensors[1] || detectingSensors[2]);  
-    //return false;
+    return false;
 }
 
 
@@ -48,21 +48,20 @@ int32_t WeightDetection::getTargetDifference(bool leftSide) {
     return leftSide ? abs(frontLeftDifference) : abs(frontRightDifference);
 }
 
-
 // Checks if detection has occurred within the last 2 seconds
 bool WeightDetection::detectionTimeoutFront() {
-    unsigned long currentTime = millis();
     if (weightDetectedFront()) {
-        lastDetectTimeFront = currentTime;
+        lastDetectTimeFront = millis();
     }
+    uint64_t currentTime = millis();
     return (currentTime - lastDetectTimeFront) > DETECTION_TIMEOUT;
 }
 
 // Checks if detection has occurred within the last 2 seconds
 bool WeightDetection::detectionTimeoutSide() {
-    unsigned long currentTime = millis();
     if (weightDetectedSide()) {
-        lastDetectTimeSide = currentTime;
+        lastDetectTimeSide = millis();
     }
+    uint64_t currentTime = millis();
     return (currentTime - lastDetectTimeSide) > DETECTION_TIMEOUT;
 }
