@@ -1,0 +1,6 @@
+.pio
+workspace.code-workspace
+.vscode/.browse.c_cpp.db*
+.vscode/launch.json
+.vscode/*.json
+.vscode/ipch
