@@ -4,6 +4,7 @@
 String command = "";                  // Stores incoming Bluetooth command
 static unsigned long lastSend = 0;    // Timestamp for throttling outgoing data
 
+// ====== Bluetooth Serial Object ======
 // ====== Setup Function ======
 void bluetooth_setup() {
   BT.begin(9600);                     // Initialize Bluetooth
