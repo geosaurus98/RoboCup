@@ -110,8 +110,8 @@ void Sorting::depositWeight() {
 }
 
 void Sorting::positionWeight() {
-    movement.leftServoMove(45);
-    movement.rightServoMove(100);
+    movement.leftServoMove(55);
+    movement.rightServoMove(115);
 }
 
 void Sorting::dropWeight() {

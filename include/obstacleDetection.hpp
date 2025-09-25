@@ -17,12 +17,18 @@ private:
     #define FRONT_SIDE_MIN_WALL_DISTANCE     190   // Too close side wall threshold
     #define SIDE_MIN_WALL_DISTANCE  430   
 
+    #define RAMP_SET_POINT 100
+
+    #define COLLISION  90   
+
 public:
     // ---- Detection Methods ----
     bool collisionDetected();   // Returns true if wall is very close in front or sides
     bool wallInPath();          // Returns true if wall is present but not yet critical
     bool wallTooClose();        // Returns true if wall proximity is unsafe
     bool inCorridor();         // Returns true if robot is in a corridor-like space
+    bool wallToRear();
+    bool rampFound();
 };
 
 // ====== Global Obstacle Detector Instance ======

@@ -10,7 +10,7 @@
 class Navigation {
 private:
     // ---- Tolerance ----
-    #define HEADING_TOLERANCE 15  // Acceptable error in degrees
+    #define HEADING_TOLERANCE 30  // Acceptable error in degrees
 
     // ---- Heading States ----
     int currentHeading;    // Current heading from IMU

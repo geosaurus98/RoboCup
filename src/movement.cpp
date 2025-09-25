@@ -3,6 +3,7 @@
 
 // ====== Global Movement Instance ======
 Movement movement;
+harvesterState harvesterCondtion;
 
 // ====== Movement Task ======
 // Call this periodically to update movement-related components
@@ -10,6 +11,7 @@ void movementTask() {
     controller.update();
     movement.driveMotors();
     movement.harvesterMotor();
+    movement.harvesterJam();
 }
 
 // ====== Setup Servos and Motors ======
@@ -81,26 +83,44 @@ void Movement::driveMotors() {
 
 // ====== Harvester Motor and Auxiliary Servo Control ======
 void Movement::harvesterMotor() {
+    if (harvesterCondition == harvesterState::stuck || harvesterCondition == harvesterState::reallyStuck) {
+        harvester.writeMicroseconds(REVERSE_HARVESTER_SPEED);
+    } else {
+        harvester.writeMicroseconds(HARVESTER_SPEED);
+    }
+}
+
+void Movement::harvesterJam() {
     unsigned long currentTime = millis();
 
-    if (sensors.getSwitch(0)|| sensors.getSwitch(1)) {
-        if (!reversing) {
-            if (upStartTime == 0) {
-                upStartTime = currentTime;
-            }
-            if (currentTime - upStartTime >= 5000) {
-                reversing = true;
-                harvester.writeMicroseconds(REVERSE_HARVESTER_SPEED);
-            } else {
-                harvester.writeMicroseconds(HARVESTER_SPEED);
-            }
-        } else {
-            harvester.writeMicroseconds(REVERSE_HARVESTER_SPEED);
+    if (sensors.getSwitch(0) || sensors.getSwitch(1) || harvesterCondition == harvesterState::reallyStuck) {
+        if (!switchPressedBefore) {
+            switchPressedBefore = true;
+            upStartTime = currentTime;
         }
-    } else {
-        upStartTime = 0;
+        unsigned long elapsed = currentTime - upStartTime;
+        if (elapsed >= 9000) {
+            switchPressedBefore = false;
+            reversing = false;
+            harvesterCondition = harvesterState::free;
+            debug.redLed();
+        } else if (elapsed >= 6000) {
+            reversing = true;
+            harvesterCondition = harvesterState::reallyStuck;
+            debug.greenLed();
+        }
+        else if (elapsed >= 3000) {
+            reversing = true;
+            harvesterCondition = harvesterState::stuck;
+        }
+        else {
+            reversing = false;
+        }
+    }
+    else {
+        switchPressedBefore = false;
         reversing = false;
-        harvester.writeMicroseconds(HARVESTER_SPEED);
+        harvesterCondition = harvesterState::free;
     }
 }
 

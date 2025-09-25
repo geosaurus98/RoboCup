@@ -14,7 +14,7 @@
 
 // Task Invervals (ms)
 #define SENSOR_INTERVAL 30
-#define MOVEMENT_INTERVAL 70 
+#define MOVEMENT_INTERVAL 50 
 #define DEBUG_INTERVAL 50
 #define STATE_INTERVAL 25
 #define ULTRASOUND_INTERVAL 50

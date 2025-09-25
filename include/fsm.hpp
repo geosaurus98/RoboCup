@@ -6,6 +6,7 @@
 #include "weightDetection.hpp"
 #include "obstacleDetection.hpp"
 #include "homing.hpp"
+#include "failSafe.hpp"
 
 // ====== Enumerated States ======
 
@@ -34,6 +35,14 @@ enum class goalState {
     gotoHeading,
     avoidWall
 };
+
+enum class harvesterState {
+    free,
+    stuck,
+    reallyStuck
+};
+
+extern harvesterState harvesterCondition;
 
 
 // Adding in at base state for when isBaseColour is true
@@ -93,16 +102,21 @@ extern DetectionStateController detectionStateController;
 // Determines how the robot is physically moving
 class DriveStateController {
 private:
-    #define REVERSE_DURATION 1000           // Duration to reverse after a collision
+    #define REVERSE_DURATION 700           // Duration to reverse after a collision
+    #define TURN_DURATION 3000 
     unsigned long reverseStartTime;         // Timestamp for reverse start
+    unsigned long randomiseStartTime;
     bool reversing = false;                 // Flag for reversing state
-    bool dropping = false;
+    bool randomising = false;
+    bool randomise = false;
+    
 
     driveState currentDriveState = driveState::Normal;
 
 public:
     void updateDriveState();
     driveState getCurrentDriveState();
+    bool randomiseMovement();
 
     const char* driveStateToString(driveState currentDriveState) {
         switch (currentDriveState) {

@@ -15,12 +15,14 @@ void debugTask() {
     debug.printOutput();
     debug.printMotorSpeeds();
 
-    debug.printDriveState();
-    debug.printDetectionState();
-    debug.printGoalState();
-    debug.printTurnDirection();
+    debug.printRearTOF();
 
-    debug.printSwitch();
+    debug.printDriveState();
+    // debug.printDetectionState();
+    // debug.printGoalState();
+    // debug.printTurnDirection();
+
+    // debug.printSwitch();
     // debug.printTargetDifference();
     // debug.printAcceleration();
     //debug.printHeading();
@@ -29,7 +31,8 @@ void debugTask() {
 
     //debug.printSortingState();
     //debug.printWeightCount();
-    //debug.displayTask();
+    debug.displayTask();
+    debug.ledOff();
     Serial.println();
 }
 void Debug::displaySetup() {
@@ -54,7 +57,7 @@ void Debug::displayTask() {
     display.setTextColor(SSD1306_WHITE);
     display.setCursor(0, 0);
 
-    //displayHeading();
+    displayHeading();
     //displayDetectingSensor();
     
     //displayColour();
@@ -107,27 +110,32 @@ void Debug::ledOff() {
 }
 
 void Debug::greenLed() {
-    digitalWrite(RED_LED_PIN, LOW);
-    digitalWrite(YELLOW_LED_PIN, LOW);
+    //digitalWrite(RED_LED_PIN, LOW);
+    //digitalWrite(YELLOW_LED_PIN, LOW);
     digitalWrite(GREEN_LED_PIN, HIGH);
     FastLED.show();
 }
 
 void Debug::redLed() {
     digitalWrite(RED_LED_PIN, HIGH);
-    digitalWrite(YELLOW_LED_PIN, LOW);
-    digitalWrite(GREEN_LED_PIN, LOW);
+    //digitalWrite(YELLOW_LED_PIN, LOW);
+    //digitalWrite(GREEN_LED_PIN, LOW);
     FastLED.show();
 }
 
 void Debug::yellowLed() {
-    digitalWrite(RED_LED_PIN, LOW);
+    //digitalWrite(RED_LED_PIN, LOW);
     digitalWrite(YELLOW_LED_PIN, HIGH);
-    digitalWrite(GREEN_LED_PIN, LOW);
+    //digitalWrite(GREEN_LED_PIN, LOW);
     FastLED.show();
 }
 
 // ====== Sensor Printouts ======
+void Debug::printRearTOF() {
+    Serial.printf("%ld", sensors.getRearSensor()); 
+    Serial.print("|");
+
+}
 void Debug::printDistanceSensors() {
     for (int i = 0; i < DISTANCE_SENSOR_COUNT; i++) {
         Serial.printf("%5ld", sensors.getDistanceSensor(i)); 

@@ -5,6 +5,7 @@
 DriveStateController driveStateController;
 DetectionStateController detectionStateController;
 GoalStateController goalStateController;
+harvesterState harvesterCondition;
 
 // ====== FSM Task Runner ======
 // Call this in loop/task scheduler to update all state machines
@@ -17,10 +18,36 @@ void stateTask() {
     
 }
 
+bool DriveStateController::randomiseMovement() {
+    if (obstacleDetector.rampFound() || harvesterCondition == harvesterState::reallyStuck) {
+        debug.yellowLed();
+        return true;
+    } else {
+        return false;
+    }
+}
+
 // ====== Drive State Machine ======
 void DriveStateController::updateDriveState() {
     unsigned long currentTime = millis();
     auto currentDetectionState = detectionStateController.getCurrentDetectionState();
+    
+    if (randomiseMovement() || randomising) {
+        if (!randomising) {
+            randomising = true;
+            randomiseStartTime = currentTime;
+        }
+        
+        if (currentTime - randomiseStartTime <= REVERSE_DURATION) {
+            currentDriveState = driveState::Reverse;
+        } else if (currentTime - randomiseStartTime <= TURN_DURATION) {
+            currentDriveState = driveState::Rotate;
+        } else {
+            randomising = false;
+        }
+        return;
+    }
+    
 
     // Start reversing on collision
     if (currentDetectionState == detectionState::collision && !reversing) {
@@ -32,6 +59,7 @@ void DriveStateController::updateDriveState() {
     if (reversing) {
         currentDriveState = driveState::Reverse;
         if (currentTime - reverseStartTime >= REVERSE_DURATION) {
+            failSafe.reverseCountIncrement();
             reversing = false;
         }
         return;  // Skip rest while reversing
@@ -40,19 +68,20 @@ void DriveStateController::updateDriveState() {
     // Determine drive state based on detection
     switch (currentDetectionState) {
         case detectionState::homeBase:
-            if (sorter.getWeightCount() > 0) {
-                if (navigation.rotateToAngle(START_HEADING)) {
-                    dropping = true;
-                    sorter.dumpWeight();
-                }
-                if (dropping) {
-                    currentDriveState = driveState::Stop;
+            if (sorter.getWeightCount() > 0) {  
+                if (navigation.rotateToAngle(START_HEADING)) {  
+                    currentDriveState = driveState::Stop;  
+                    
+                    if (!obstacleDetector.wallToRear()) {
+                        sorter.dumpWeight();
+                    } else {
+                        currentDriveState = driveState::Forward;
+                    }
                 } else {
                     currentDriveState = driveState::Rotate;
                 }
-            } else {
-                dropping = false;
-                currentDriveState = driveState::Normal;
+            } else {  
+                currentDriveState = driveState::Normal; 
             }
             break;
         case detectionState::wallClose:
@@ -72,7 +101,7 @@ void DriveStateController::updateDriveState() {
 
 // ====== Detection State Machine ======
 void DetectionStateController::updateDetectionState() {
-    debug.greenLed();
+    
     // Priority 1: Check for collision
     if (obstacleDetector.collisionDetected()) {
         currentDetectionState = detectionState::collision;
@@ -109,7 +138,6 @@ void DetectionStateController::updateDetectionState() {
             break;
 
         case detectionState::weightDetectedFront:
-            debug.redLed();
             if (weightDetector.detectionTimeoutFront()) {
                 currentDetectionState = detectionState::scanning;
             }
@@ -149,10 +177,8 @@ void DetectionStateController::updateDetectionState() {
 void GoalStateController::updateGoalState() {
     auto currentDetection = detectionStateController.getCurrentDetectionState();
     if (currentDetection == detectionState::weightDetectedFront || currentDetection == detectionState::weightDetectedSide) {
-        debug.greenLed();
         currentGoalState = goalState::pickupWeight;
     } else {
-        debug.redLed();
         currentGoalState = goalState::avoidWall;
     } 
 }

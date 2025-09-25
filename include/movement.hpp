@@ -46,6 +46,7 @@ private:
 
     unsigned long upStartTime = 0;  
     bool reversing = false; 
+    bool switchPressedBefore = false;
 
 public:
     // ---- Initialization ----
@@ -62,11 +63,14 @@ public:
     // ---- Motor Control ----
     void driveMotors();
     void harvesterMotor();
+    void harvesterJam();
 
     // ---- Utility ----
     int32_t clampSpeed(int32_t speed);
     int32_t getRightMotorSpeed();
     int32_t getLeftMotorSpeed();
+
+    
 };
 
 // ====== Global Movement Instance ======

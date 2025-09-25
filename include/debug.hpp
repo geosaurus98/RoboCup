@@ -63,6 +63,7 @@ public:
     void printSwitch();
     void printAcceleration();
     void printDetectingSensors();
+    void printRearTOF();
     
 
     // ---- Controller Debugging ----

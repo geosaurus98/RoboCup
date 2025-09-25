@@ -9,6 +9,7 @@ void sensorTask() {
  
     sensors.readTOFL1();
     sensors.readTOFL0();
+    
     sensors.readIR(); 
     sensors.readSwitch();
     sensors.readUltrasounds();
@@ -17,6 +18,7 @@ void sensorTask() {
     sensors.updateTargetSensors();
     //sensors.checkTimeout();
     sensors.filterReadings();
+    sensors.readRearTOF();
     //bluetooth_task();  
 }
 
@@ -69,11 +71,29 @@ void Sensors::setupTOF() {
     
 }
 
+
 void Sensors::setup() {
     Wire.begin();
     Wire1.begin();
     Wire.setClock(400000); 
     setupTOF(); 
+
+    //Rear Sensor 
+    io.pinMode(xshutPinsL0[4], OUTPUT);
+    io.digitalWrite(xshutPinsL0[4], LOW);
+
+    io.digitalWrite(xshutPinsL0[4], HIGH);
+    delay(10);
+    sensorsL0[4] = VL53L0X();
+    sensorsL0[4].setTimeout(500);
+    if (!sensorsL0[4].init()) {
+        Serial.print("Failed to detect and initialize sensor L0 ");
+        Serial.println(4);
+        //while (1);
+    }
+    sensorsL0[4].setMeasurementTimingBudget(50000);
+    sensorsL0[4].setAddress(VL53L0X_ADDRESS_START + 4);
+    sensorsL0[4].startContinuous(50);
     
     io.begin(0x3E);  
     io.pinMode(SX1509_AIO6, INPUT);
@@ -105,6 +125,11 @@ void Sensors::readTOFL0() {
         tofReadings[i] = sensorsL0[i - 4].readReg16Bit(sensorsL0[i - 4].RESULT_RANGE_STATUS + 10);
     }
 }
+
+void Sensors::readRearTOF() {
+    rearSensor = sensorsL0[4].readReg16Bit(sensorsL0[4].RESULT_RANGE_STATUS + 10);
+}
+
 
 void Sensors::readIR() {
     switchReadings[2] = !digitalRead(14);
@@ -218,6 +243,7 @@ uint32_t Sensors::getDistanceSensor(int index)      { return distanceSensorReadi
 uint32_t Sensors::getTargetSensor(int index)        { return targetSensorReadings[index]; }
 bool Sensors::getSwitch(int index)                  { return switchReadings[index]; }
 bool Sensors::getInductive()                        { return metalDetected; }
+uint32_t Sensors::getRearSensor()                   { return rearSensor; }
 
 // ====== Sensor Analysis ======
 int32_t Sensors::maxSensor() {

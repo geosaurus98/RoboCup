@@ -7,6 +7,14 @@ ObstacleDetection obstacleDetector;
 // Returns true if either front switch is triggered
 bool ObstacleDetection::collisionDetected() {
     //return sensors.getSwitch(0) || sensors.getSwitch(1);
+    // return (sensors.getDistanceSensor(0) < COLLISION) ||
+    //     (sensors.getDistanceSensor(1) < COLLISION) || 
+    //     (sensors.getDistanceSensor(2) < COLLISION) ||
+    //     (sensors.getDistanceSensor(3) < COLLISION) || 
+    //     (sensors.getDistanceSensor(4) < COLLISION) ||
+    //     (sensors.getDistanceSensor(5) < COLLISION) || 
+    //     (sensors.getTargetSensor(3) < COLLISION) ||  
+    //     (sensors.getTargetSensor(5) < COLLISION);
     return false;
 }
 
@@ -19,7 +27,9 @@ bool ObstacleDetection::wallTooClose() {
             (sensors.getDistanceSensor(2) < FRONT_MIN_WALL_DISTANCE) ||
             (sensors.getDistanceSensor(3) < FRONT_MIN_WALL_DISTANCE) || 
             (sensors.getDistanceSensor(4) < FRONT_SIDE_MIN_WALL_DISTANCE) ||
-            (sensors.getDistanceSensor(5) < SIDE_MIN_WALL_DISTANCE);
+            (sensors.getDistanceSensor(5) < SIDE_MIN_WALL_DISTANCE) || 
+            (sensors.getTargetSensor(3) < FRONT_MIN_WALL_DISTANCE) ||  
+            (sensors.getTargetSensor(5) < FRONT_MIN_WALL_DISTANCE);
     } 
     return false;
 }
@@ -44,3 +54,11 @@ bool ObstacleDetection::inCorridor() {
     return false;
 }
 
+bool ObstacleDetection::wallToRear() {
+    return sensors.getRearSensor() < 150;
+}
+
+bool ObstacleDetection::rampFound() {
+    return (sensors.getTargetSensor(3) < RAMP_SET_POINT && sensors.getTargetSensor(2) < RAMP_SET_POINT) ||
+            (sensors.getTargetSensor(4) < RAMP_SET_POINT && sensors.getTargetSensor(5) < RAMP_SET_POINT);
+}

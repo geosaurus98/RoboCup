@@ -30,11 +30,13 @@ void WeightDetection::updateWeightDetection() {
 // ====== Check if a Side Weight is Detected ======
 bool WeightDetection::weightDetectedSide() {
     return (detectingSensors[0] || detectingSensors[3]);
+    //return false;
 }
 
 // ====== Check if a Front Weight is Detected ======
 bool WeightDetection::weightDetectedFront() {
     return (detectingSensors[1] || detectingSensors[2]);  
+    //return false;
 }
 
 

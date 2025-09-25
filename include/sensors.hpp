@@ -32,11 +32,11 @@ private:
     SX1509 io;
 
     // ---- TOF Sensor XSHUT Pins ----
-    const uint8_t xshutPinsL0[8] = { 14, 11, 12, 13};
+    const uint8_t xshutPinsL0[8] = { 14, 11, 12, 13, 7};
     const uint8_t xshutPinsL1[8] = { 0, 2, 3, 4};
 
 
-    VL53L0X sensorsL0[sensorCount];
+    VL53L0X sensorsL0[sensorCount + 1];
     VL53L1X sensorsL1[sensorCount];
 
     // ---- Limit Switch Pins (on SX1509) ----
@@ -67,6 +67,7 @@ public:
     int32_t ultrasoundReadings[ULTRASOUND_SENSOR_COUNT];
     int32_t tofReadings[TOF_SENSOR_COUNT];
     bool switchReadings[SWITCH_COUNT];
+    int32_t rearSensor;
 
     // Array to track consecutive zero counts for each sensor
     unsigned long lastUpdateTime[TARGET_SENSOR_COUNT];
@@ -82,6 +83,7 @@ public:
     void setupTOF();
     void readTOFL1();
     void readTOFL0();
+    void readRearTOF();
     void readIR();
     void readSwitch();
     void readUltrasounds();
@@ -99,6 +101,7 @@ public:
     uint32_t getTargetSensor(int index);
     bool getInductive();
     bool getSwitch(int index);
+    uint32_t getRearSensor();
 
     // ====== Sensor Data Analysis ======
     int32_t maxSensor();
