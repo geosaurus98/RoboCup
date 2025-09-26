@@ -24,7 +24,7 @@ private:
     #define VL53L1X_ADDRESS_START 0x35
     #define INDUCTIVE_SENSOR_PIN 25
     #define IR_SENSOR_PIN 14
-    #define BUFF_SIZE 8
+    #define BUFF_SIZE 3
     static const uint8_t sensorCount = 4;
 
     // ---- IO Expander ----

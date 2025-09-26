@@ -17,7 +17,7 @@
 #define MOVEMENT_INTERVAL 50 
 #define DEBUG_INTERVAL 50
 #define STATE_INTERVAL 25
-#define ULTRASOUND_INTERVAL 100 //50
+#define ULTRASOUND_INTERVAL 1 //75  // 13.3Hz - Optimal for HC-SR04 reliability and response speed
 #define NAVIGATION_INTERVAL 50
 #define SORTING_INTERVAL 150
 #define COLOUR_INTERVAL 500

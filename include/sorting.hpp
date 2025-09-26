@@ -27,6 +27,7 @@ private:
     #define POSITIONING_PERIOD 500
     #define SERVO_DELAY        200
     #define DUMP_PERIOD        3000
+    #define AUTO_POSITION_TIMEOUT 10000  // Auto-position after 15 seconds of no activity
 
     // ---- State Flags ----
     bool weightDetected;
@@ -47,6 +48,7 @@ private:
     unsigned long dumpStartTime = 0;
     unsigned long positionStartTime = 0;
     unsigned long clearStartTime = 0;
+    unsigned long lastActivityTime = 0;  // Last time a weight was detected or processed
 
     // ---- Current FSM State ----
     sortingState currentSortingState = sortingState::Waiting;

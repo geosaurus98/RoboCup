@@ -22,7 +22,7 @@ void debugTask() {
     debug.printGoalState();
     // debug.printTurnDirection();
 
-    // debug.printSwitch();
+    debug.printSwitch();
     // debug.printTargetDifference();
     // debug.printAcceleration();
     //debug.printHeading();

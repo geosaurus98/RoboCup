@@ -32,7 +32,7 @@ void DriveStateController::updateDriveState() {
     auto currentDetectionState = detectionStateController.getCurrentDetectionState();
     
     if (randomiseMovement() || randomising) {
-        debug.greenLed();
+        
         if (!randomising) {
             randomising = true;
             randomiseStartTime = currentTime;
@@ -88,9 +88,61 @@ void DriveStateController::updateDriveState() {
             break;
         case detectionState::weightDetectedSide:
             debug.yellowLed();
-            currentDriveState = driveState::Rotate;
+            // Start side turn if not already turning
+            if (!turningToSide) {
+                turningToSide = true;
+                sideTurnStartTime = currentTime;
+                
+                // Set target heading based on current heading and sensor detection
+                int currentHeading = navigation.getCurrentHeading();
+                
+                // More robust sensor checking - check if ANY side sensor is detecting
+                bool leftSideDetecting = weightDetector.getDetectingSensor(0);
+                bool rightSideDetecting = weightDetector.getDetectingSensor(3);
+                
+                // Determine turn direction and set target heading
+                if (leftSideDetecting && !rightSideDetecting) {  // Only left side sensor
+                    currentDriveState = driveState::TurnRight;  // Turn toward the weight
+                    sideTurnTargetHeading = currentHeading + SIDE_TURN_ANGLE;
+                } else if (rightSideDetecting && !leftSideDetecting) {  // Only right side sensor
+                    currentDriveState = driveState::TurnLeft;   // Turn toward the weight
+                    sideTurnTargetHeading = currentHeading - SIDE_TURN_ANGLE;
+                } else if (leftSideDetecting && rightSideDetecting) {  // Both sides - go with left
+                    currentDriveState = driveState::TurnRight;  // Turn toward left weight
+                    sideTurnTargetHeading = currentHeading + SIDE_TURN_ANGLE;
+                } else {
+                    // No specific sensor - shouldn't happen, but default to small right turn
+                    currentDriveState = driveState::TurnRight;
+                    sideTurnTargetHeading = currentHeading + (SIDE_TURN_ANGLE / 2);
+                }
+                
+                // Normalize target heading to [-180, 180] range
+                if (sideTurnTargetHeading > 180) {
+                    sideTurnTargetHeading -= 360;
+                } else if (sideTurnTargetHeading < -180) {
+                    sideTurnTargetHeading += 360;
+                }
+            } else {
+                // Check if turn is complete (heading reached OR timeout)
+                int currentHeading = navigation.getCurrentHeading();
+                int headingError = abs(currentHeading - sideTurnTargetHeading);
+                
+                // Handle wrap-around case (e.g., target -170, current 170)
+                if (headingError > 180) {
+                    headingError = 360 - headingError;
+                }
+                
+                bool headingReached = headingError < 20;  // Increased tolerance to 20 degrees
+                bool timeoutReached = (currentTime - sideTurnStartTime) >= SIDE_TURN_TIMEOUT;
+                
+                if (headingReached || timeoutReached) {
+                    turningToSide = false;
+                    currentDriveState = driveState::Normal;
+                }
+            }
             break;
         case detectionState::weightDetectedFront:
+            debug.greenLed();
             currentDriveState = driveState::Normal;
             break;
         default:
@@ -131,6 +183,9 @@ void DetectionStateController::updateDetectionState() {
     
             break;
         case detectionState::scanning:
+            // Reset side turning when entering scanning
+            driveStateController.resetSideTurning();
+            
             if (weightDetector.weightDetectedFront()) {
                 currentDetectionState = detectionState::weightDetectedFront;
             } else if (weightDetector.weightDetectedSide()) {
@@ -146,16 +201,12 @@ void DetectionStateController::updateDetectionState() {
 
         case detectionState::weightDetectedSide:
             //debug.yellowLed();
-            if (weightDetector.getDetectingSensor(0)) {
-                navigation.rotateByAngle(70);
-            } else if (weightDetector.getDetectingSensor(3)) {
-                navigation.rotateByAngle(-70);
-            }
-            
             if (weightDetector.weightDetectedFront()) {
                 currentDetectionState = detectionState::weightDetectedFront;
-        
-            } else if (navigation.headingReached() || weightDetector.detectionTimeoutSide()) {
+            } else if (weightDetector.detectionTimeoutSide() && 
+                       driveStateController.getCurrentDriveState() != driveState::TurnLeft && 
+                       driveStateController.getCurrentDriveState() != driveState::TurnRight) {
+                // Only timeout if we're NOT currently turning for a side weight
                 currentDetectionState = detectionState::scanning;
             }
             break;
@@ -194,6 +245,11 @@ detectionState DetectionStateController::getCurrentDetectionState() {
 
 driveState DriveStateController::getCurrentDriveState() {
     return currentDriveState;
+}
+
+void DriveStateController::resetSideTurning() {
+    turningToSide = false;
+    sideTurnTargetHeading = 0;  // Reset target heading
 }
 
 void GoalStateController::handleReturnHome() {

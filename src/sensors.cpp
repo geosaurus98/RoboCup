@@ -175,7 +175,7 @@ void Sensors::updateTargetSensors() {
     targetSensorReadings[7] = ultrasound.getReading(3);
 
     for (int i = 0; i < TARGET_SENSOR_COUNT; i++) {
-        //targetSensorReadings[i] = (targetSensorReadings[i] > DETECTION_SET_POINT) ? DETECTION_SET_POINT : targetSensorReadings[i];
+        targetSensorReadings[i] = (targetSensorReadings[i] > DETECTION_SET_POINT) ? DETECTION_SET_POINT : targetSensorReadings[i];
         targetSensorBuf[i].push(targetSensorReadings[i]);
     }
 }

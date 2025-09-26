@@ -42,6 +42,11 @@ void Sorting::testForWeight() {
         case sortingState::Waiting:
             if (metalDetected || weightDetected) {
                 currentSortingState = sortingState::Positioning;
+                lastActivityTime = currentTime;  // Reset activity timer
+            } else if ((currentTime - lastActivityTime) >= AUTO_POSITION_TIMEOUT) {
+                // Auto-position after 15 seconds of no activity to unstick weights
+                currentSortingState = sortingState::Positioning;
+                lastActivityTime = currentTime;  // Reset timer to prevent immediate repeat
             }
             
             break;
@@ -58,6 +63,9 @@ void Sorting::testForWeight() {
                     currentSortingState = sortingState::Deposit;
                 } else if (weightDetected) {
                     currentSortingState = sortingState::Drop;
+                } else {
+                    currentSortingState = sortingState::Waiting; 
+                    reset();
                 }
                 positioning = false;
             }
@@ -68,6 +76,7 @@ void Sorting::testForWeight() {
             if (!depositing) {
                 depositStartTime = currentTime;
                 depositing = true;
+                lastActivityTime = currentTime;  // Reset activity timer - weight processed
             }
             sorter.depositWeight();
 
@@ -82,6 +91,7 @@ void Sorting::testForWeight() {
             if (!dropping) {
                 dropStartTime = currentTime;
                 dropping = true;
+                lastActivityTime = currentTime;  // Reset activity timer - weight processed
             }
             sorter.dropWeight();
 
@@ -151,6 +161,7 @@ void Sorting::reset() {
     depositing = false;
     dropping = false;
     dumping = false;
+    lastActivityTime = millis();  // Initialize activity timer
 }
 
 sortingState Sorting::getCurrentSortingState() {
