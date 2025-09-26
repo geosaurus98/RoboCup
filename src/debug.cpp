@@ -22,7 +22,7 @@ void debugTask() {
     // debug.printGoalState();
     // debug.printTurnDirection();
 
-    // debug.printSwitch();
+    debug.printSwitch();
     // debug.printTargetDifference();
     debug.printAcceleration();
     debug.printGravity();
@@ -113,23 +113,23 @@ void Debug::ledOff() {
 }
 
 void Debug::greenLed() {
-    //digitalWrite(RED_LED_PIN, LOW);
-    //digitalWrite(YELLOW_LED_PIN, LOW);
+    digitalWrite(RED_LED_PIN, LOW);
+    digitalWrite(YELLOW_LED_PIN, LOW);
     digitalWrite(GREEN_LED_PIN, HIGH);
     FastLED.show();
 }
 
 void Debug::redLed() {
     digitalWrite(RED_LED_PIN, HIGH);
-    //digitalWrite(YELLOW_LED_PIN, LOW);
-    //digitalWrite(GREEN_LED_PIN, LOW);
+    digitalWrite(YELLOW_LED_PIN, LOW);
+    digitalWrite(GREEN_LED_PIN, LOW);
     FastLED.show();
 }
 
 void Debug::yellowLed() {
-    //digitalWrite(RED_LED_PIN, LOW);
+    digitalWrite(RED_LED_PIN, LOW);
     digitalWrite(YELLOW_LED_PIN, HIGH);
-    //digitalWrite(GREEN_LED_PIN, LOW);
+    digitalWrite(GREEN_LED_PIN, LOW);
     FastLED.show();
 }
 

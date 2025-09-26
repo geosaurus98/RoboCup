@@ -56,6 +56,18 @@ void Movement::driveMotors() {
                 rightMotorSpeed = BASE_SPEED_REVERSE;
             }
             break;
+            
+        case driveState::TurnLeft:
+            // Direct left turn for side weight detection
+            leftMotorSpeed  = BASE_SPEED_REVERSE;
+            rightMotorSpeed = BASE_SPEED_FORWARD;
+            break;
+            
+        case driveState::TurnRight:
+            // Direct right turn for side weight detection
+            leftMotorSpeed  = BASE_SPEED_FORWARD;
+            rightMotorSpeed = BASE_SPEED_REVERSE;
+            break;
 
         case driveState::Forward:
             leftMotorSpeed  = BASE_SPEED_FORWARD;

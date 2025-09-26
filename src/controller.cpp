@@ -68,12 +68,9 @@ void Controller::calculateTurnDirection() {
                 }
             }
 
+            // Side weight detection now handled by drive state, no turn direction needed
             if (currentDetection == detectionState::weightDetectedSide) {
-                if (weightDetector.getDetectingSensor(0)) {
-                    currentTurnDirection = turnDirection::right;
-                } else if (weightDetector.getDetectingSensor(3)) {
-                    currentTurnDirection = turnDirection::left;
-                }
+                currentTurnDirection = turnDirection::forward;  // Let drive state handle the turning
                 return;
             }
             break;
@@ -84,6 +81,13 @@ void Controller::calculateTurnDirection() {
 
             if (rotating) {
                 int minSensorIndex = sensors.minSensorIndex();
+                if (sensors.getDistanceSensor(1) < CLOSE_THRESHOLD) {
+                    currentTurnDirection = turnDirection::left;
+                    return;
+                } else if (sensors.getDistanceSensor(4) < CLOSE_THRESHOLD) {
+                    currentTurnDirection = turnDirection::right;
+                    return;
+                }
 
                 if (minSensorIndex == 1 && sensors.getDistanceSensor(2) > CLEAR_DISTANCE_THRESHOLD) {
                     currentTurnDirection = turnDirection::left;

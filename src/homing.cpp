@@ -3,14 +3,24 @@ Homing homing;
 
 void Homing::setBaseColour() {
     baseColour = colourSensor.getCurrentColourType();
+    
     if (baseColour == ColourType::black) {
         baseColour = ColourType::blue; 
     }
+    
     enemyColour = (baseColour == ColourType::blue) ? ColourType::green : ColourType::blue;
+    
+    // Validation check
+    if (baseColour == enemyColour) {
+        baseColour = ColourType::blue;
+        enemyColour = ColourType::green;
+    }
+    
 }
 
 void Homing::updateBase() {
     colourType = colourSensor.getCurrentColourType();
+    
     if (colourType == baseColour) {
         //debug.greenLed();
         currentBase = baseState::home;
@@ -26,7 +36,6 @@ void Homing::updateBase() {
 bool Homing::shouldReturnToBase() {
     currentTime = millis();
     if (sorter.getWeightCount() >= 1) {
-        //return false;
         return true;
     } else {
         return false;
@@ -43,6 +52,8 @@ bool Homing::nearEndOfRound() {
 }   
 
 bool Homing::atHomeBase() {
+    currentTime = millis();
+    
     if (currentBase == baseState::home) {
         if (nearEndOfRound()) {
             finalDeposit = true;

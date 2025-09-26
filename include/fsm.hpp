@@ -7,6 +7,7 @@
 #include "obstacleDetection.hpp"
 #include "homing.hpp"
 #include "failSafe.hpp"
+#include "navigation.hpp"
 
 // ====== Enumerated States ======
 
@@ -16,7 +17,9 @@ enum class driveState {
     Rotate,
     Forward,
     Reverse,
-    Stop
+    Stop,
+    TurnLeft,   // Direct left turn for weight detection
+    TurnRight   // Direct right turn for weight detection
 };
 
 // Sensor-based detection states
@@ -91,6 +94,7 @@ public:
             case detectionState::scanning:            return "Scanning";
             case detectionState::wallClose:           return "WallClose";
             case detectionState::collision:           return "Collision";
+            case detectionState::homeBase:           return "At Base";
             default:                                  return "Unknown";
         }
     }
@@ -104,11 +108,17 @@ class DriveStateController {
 private:
     #define REVERSE_DURATION 700           // Duration to reverse after a collision
     #define TURN_DURATION 3000 
+    #define SIDE_TURN_DURATION 1100         // Maximum duration for side weight turns
+    #define SIDE_TURN_ANGLE 85              // Target turn angle for side weight detection
+    #define SIDE_TURN_TIMEOUT 2000          // Maximum time to wait for turn completion
     unsigned long reverseStartTime;         // Timestamp for reverse start
     unsigned long randomiseStartTime;
+    unsigned long sideTurnStartTime;        // Timestamp for side turns
+    int sideTurnTargetHeading;              // Target heading for side turn
     bool reversing = false;                 // Flag for reversing state
     bool randomising = false;
     bool randomise = false;
+    bool turningToSide = false;             // Flag for side turning state
     
 
     driveState currentDriveState = driveState::Normal;
@@ -117,14 +127,17 @@ public:
     void updateDriveState();
     driveState getCurrentDriveState();
     bool randomiseMovement();
+    void resetSideTurning();  // Helper to reset side turning state
 
     const char* driveStateToString(driveState currentDriveState) {
         switch (currentDriveState) {
-            case driveState::Normal:  return "Normal";
-            case driveState::Rotate:  return "Rotate";
-            case driveState::Reverse: return "Reverse";
-            case driveState::Forward: return "Forward";
-            default:                  return "Unknown";
+            case driveState::Normal:    return "Normal";
+            case driveState::Rotate:    return "Rotate";
+            case driveState::Reverse:   return "Reverse";
+            case driveState::Forward:   return "Forward";
+            case driveState::TurnLeft:  return "TurnLeft";
+            case driveState::TurnRight: return "TurnRight";
+            default:                    return "Unknown";
         }
     }
 };

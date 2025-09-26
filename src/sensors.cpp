@@ -76,7 +76,7 @@ void Sensors::setupTOF() {
 void Sensors::setup() {
     Wire.begin();
     Wire1.begin();
-    Wire.setClock(400000); 
+    Wire.setClock(150000); //??? was 400000 will tis said do this
     setupTOF(); 
 
     //Rear Sensor 
