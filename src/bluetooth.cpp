@@ -28,6 +28,7 @@ void bluetooth_task() {
 
   // ---- Periodic Data Transmission ----
   if (millis() - lastSend > 1000) {
+    sensors.sendIMUValues();
     //sensors.sendColourValues();      // Send colour values once per second
     lastSend = millis();
   }
@@ -40,13 +41,4 @@ void processCommand(String cmd) {
 
   Serial.print("Received command: ");
   Serial.println(cmd);
-
-  // ---- Command Handlers ----
-  if (cmd == "ADD") {
-    //sensors.increaseColourThreshold();
-  } else if (cmd == "MINUS") {
-    //sensors.decreaseColourThreshold();
-  } else {
-    Serial.println("Unknown command. Use 'ADD' to increase threshold or 'MINUS' to decrease.");
-  }
 }

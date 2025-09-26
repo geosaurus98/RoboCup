@@ -8,25 +8,25 @@ Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire1, OLED_RESET);
 
 // ====== Debug Task Loop ======
 void debugTask() {
-    debug.printDistanceSensors();
-    debug.printTargetSensors();
+    //debug.printDistanceSensors();
+    //debug.printTargetSensors();
 
-    debug.printError();
-    debug.printOutput();
-    debug.printMotorSpeeds();
+    //debug.printError();
+    //debug.printOutput();
+    //debug.printMotorSpeeds();
 
-    debug.printRearTOF();
+    //debug.printRearTOF();
 
-    debug.printDriveState();
+    //debug.printDriveState();
     // debug.printDetectionState();
     // debug.printGoalState();
     // debug.printTurnDirection();
 
     // debug.printSwitch();
     // debug.printTargetDifference();
-    // debug.printAcceleration();
-    // debug.printGravity();
-    // debug.printRotation();
+    debug.printAcceleration();
+    debug.printGravity();
+    debug.printRotation();
 
     //debug.printHeading();
     //debug.printDetectingSensors();
@@ -34,7 +34,7 @@ void debugTask() {
 
     //debug.printSortingState();
     //debug.printWeightCount();
-    debug.displayTask();
+    //debug.displayTask();
     debug.ledOff();
     Serial.println();
 }

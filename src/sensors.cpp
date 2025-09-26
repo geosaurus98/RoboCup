@@ -19,7 +19,7 @@ void sensorTask() {
     //sensors.checkTimeout();
     sensors.filterReadings();
     sensors.readRearTOF();
-    //bluetooth_task();  
+    bluetooth_task();  
     sensors.updateIMU();
 }
 
@@ -106,7 +106,7 @@ void Sensors::setup() {
 
     pinMode(INDUCTIVE_SENSOR_PIN, INPUT);
 
-    //bluetooth_setup();
+    bluetooth_setup();
 
     // IR
     pinMode(IR_SENSOR_PIN, INPUT);
@@ -306,5 +306,16 @@ void Sensors::updateIMU() {
     }
 }
 
+
+void Sensors::sendIMUValues() {
+    // Readable IMU output: IMU: Pitch=..., Roll=..., Gx=..., Gy=..., Gz=...
+    BT.print("IMU: ");
+    BT.print("Pitch="); BT.print(getPitch(), 2); BT.print(", ");
+    BT.print("Roll=");  BT.print(getRoll(), 2);  BT.print(", ");
+    BT.print("Gx=");    BT.print(getGravityX(), 2); BT.print(", ");
+    BT.print("Gy=");    BT.print(getGravityY(), 2); BT.print(", ");
+    BT.print("Gz=");    BT.println(getGravityZ(), 2);
+
+}
 
 

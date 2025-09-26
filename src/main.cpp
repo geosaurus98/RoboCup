@@ -32,7 +32,6 @@ Task ultrasound_Task(ULTRASOUND_INTERVAL, TASK_FOREVER, &ultrasoundTask);
 Task navigation_Task(NAVIGATION_INTERVAL, TASK_FOREVER, &navigationTask);
 Task sorting_Task(SORTING_INTERVAL, TASK_FOREVER, &sortingTask);
 Task colour_Task(COLOUR_INTERVAL, TASK_FOREVER, &colourTask);
-
 Scheduler runner;
 
 void setup() {
@@ -48,6 +47,7 @@ void setup() {
   runner.addTask(ultrasound_Task);
   runner.addTask(navigation_Task);
   runner.addTask(sorting_Task);
+
   
   delay(500);
 

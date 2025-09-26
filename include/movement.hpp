@@ -48,6 +48,7 @@ private:
     bool reversing = false; 
     bool switchPressedBefore = false;
 
+
 public:
     // ---- Initialization ----
     void setup();
@@ -69,7 +70,6 @@ public:
     int32_t clampSpeed(int32_t speed);
     int32_t getRightMotorSpeed();
     int32_t getLeftMotorSpeed();
-
     
 };
 

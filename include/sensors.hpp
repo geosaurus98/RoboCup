@@ -128,6 +128,8 @@ public:
     double getGravityY() const { return gravity.y; }
     double getGravityZ() const { return gravity.z; }
 
+    void sendIMUValues();
+
 
 };
 
