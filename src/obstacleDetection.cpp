@@ -27,9 +27,7 @@ bool ObstacleDetection::wallTooClose() {
             (sensors.getDistanceSensor(2) < FRONT_MIN_WALL_DISTANCE) ||
             (sensors.getDistanceSensor(3) < FRONT_MIN_WALL_DISTANCE) || 
             (sensors.getDistanceSensor(4) < FRONT_SIDE_MIN_WALL_DISTANCE) ||
-            (sensors.getDistanceSensor(5) < SIDE_MIN_WALL_DISTANCE) || 
-            (sensors.getTargetSensor(3) < FRONT_MIN_WALL_DISTANCE) ||  
-            (sensors.getTargetSensor(5) < FRONT_MIN_WALL_DISTANCE);
+            (sensors.getDistanceSensor(5) < SIDE_MIN_WALL_DISTANCE);
     } 
     return false;
 }

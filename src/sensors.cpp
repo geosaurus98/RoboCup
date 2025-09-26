@@ -19,6 +19,7 @@ void sensorTask() {
     //sensors.checkTimeout();
     sensors.filterReadings();
     sensors.readRearTOF();
+    sensors.checkTOFSetupTimer();  // Check if TOF setup should be run
     //bluetooth_task();  
 }
 
@@ -37,7 +38,7 @@ void Sensors::setupTOF() {
     // Initialize VL53L0X sensors
     for (uint8_t i = 0; i < sensorCount; i++) {
         io.digitalWrite(xshutPinsL0[i], HIGH);
-        delay(10);
+        delay(2);
         sensorsL0[i] = VL53L0X();
         sensorsL0[i].setTimeout(500);
         if (!sensorsL0[i].init()) {
@@ -53,7 +54,7 @@ void Sensors::setupTOF() {
     // Initialize VL53L1X sensors
     for (uint8_t i = 0; i < sensorCount; i++) {
         io.digitalWrite(xshutPinsL1[i], HIGH);
-        delay(10);
+        delay(2);
         sensorsL1[i] = VL53L1X();
         sensorsL1[i].setTimeout(500);
         if (!sensorsL1[i].init()) {
@@ -109,6 +110,9 @@ void Sensors::setup() {
 
     // IR
     pinMode(IR_SENSOR_PIN, INPUT);
+    
+    // Initialize TOF setup timer
+    lastTOFSetupTime = millis();
 }
 
 // ====== Sensor Reading Functions ======
@@ -292,5 +296,17 @@ double Sensors::readIMUHeading() {
     bno.getEvent(&data, Adafruit_BNO055::VECTOR_EULER);
     currentHeading = data.orientation.x;
     return currentHeading;
+}
+
+// ====== TOF Setup Timer ======
+void Sensors::checkTOFSetupTimer() {
+    unsigned long currentTime = millis();
+    
+    // Run TOF setup every 15 seconds (15000ms)
+    if (currentTime - lastTOFSetupTime >= 15000) {
+        Serial.println("Running periodic TOF setup...");
+        setupTOF();
+        lastTOFSetupTime = currentTime;
+    }
 }
 

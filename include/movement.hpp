@@ -47,6 +47,7 @@ private:
     unsigned long upStartTime = 0;  
     bool reversing = false; 
     bool switchPressedBefore = false;
+    bool isWiggling = false;  // Flag to prevent drive motor override during wiggling
 
 public:
     // ---- Initialization ----
@@ -64,11 +65,14 @@ public:
     void driveMotors();
     void harvesterMotor();
     void harvesterJam();
+    void wiggleDump();  // Quick left-right turns for dumping
 
     // ---- Utility ----
     int32_t clampSpeed(int32_t speed);
     int32_t getRightMotorSpeed();
     int32_t getLeftMotorSpeed();
+    bool getIsWiggling() const;
+    void stopWiggling();
 
     
 };

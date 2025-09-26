@@ -83,11 +83,10 @@ void DriveStateController::updateDriveState() {
             }
             break;
         case detectionState::wallClose:
-            debug.redLed();
             currentDriveState = driveState::Rotate;
             break;
         case detectionState::weightDetectedSide:
-            debug.yellowLed();
+            
             // Start side turn if not already turning
             if (!turningToSide) {
                 turningToSide = true;
@@ -132,7 +131,7 @@ void DriveStateController::updateDriveState() {
                     headingError = 360 - headingError;
                 }
                 
-                bool headingReached = headingError < 20;  // Increased tolerance to 20 degrees
+                bool headingReached = headingError < 15;  // Increased tolerance to 20 degrees
                 bool timeoutReached = (currentTime - sideTurnStartTime) >= SIDE_TURN_TIMEOUT;
                 
                 if (headingReached || timeoutReached) {
@@ -142,7 +141,7 @@ void DriveStateController::updateDriveState() {
             }
             break;
         case detectionState::weightDetectedFront:
-            debug.greenLed();
+            
             currentDriveState = driveState::Normal;
             break;
         default:
@@ -184,6 +183,7 @@ void DetectionStateController::updateDetectionState() {
             break;
         case detectionState::scanning:
             // Reset side turning when entering scanning
+            debug.redLed();
             driveStateController.resetSideTurning();
             
             if (weightDetector.weightDetectedFront()) {
@@ -194,13 +194,14 @@ void DetectionStateController::updateDetectionState() {
             break;
 
         case detectionState::weightDetectedFront:
+            debug.greenLed();
             if (weightDetector.detectionTimeoutFront()) {
                 currentDetectionState = detectionState::scanning;
             }
             break;
 
         case detectionState::weightDetectedSide:
-            //debug.yellowLed();
+            debug.yellowLed();
             if (weightDetector.weightDetectedFront()) {
                 currentDetectionState = detectionState::weightDetectedFront;
             } else if (weightDetector.detectionTimeoutSide() && 
@@ -218,6 +219,7 @@ void DetectionStateController::updateDetectionState() {
             break;
 
         case detectionState::wallClose:
+            debug.redLed();
             if (!obstacleDetector.wallTooClose()) {
                 currentDetectionState = detectionState::scanning;
             }

@@ -47,6 +47,8 @@ public:
     void displayDetectingSensor();
     void displayColour();
     void displayHeading();
+    void displayTargetSensors();
+    void displayDistanceSensors();
 
     // ---- LED Control ----
     void ledSetup();      // Initialize LED pins and FastLED

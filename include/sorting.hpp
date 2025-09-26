@@ -28,6 +28,8 @@ private:
     #define SERVO_DELAY        200
     #define DUMP_PERIOD        3000
     #define AUTO_POSITION_TIMEOUT 10000  // Auto-position after 15 seconds of no activity
+    #define WIGGLE_START_DELAY 500      // Start wiggling after gate is open
+    #define WIGGLE_DURATION    1500     // How long to wiggle for
 
     // ---- State Flags ----
     bool weightDetected;
@@ -37,6 +39,7 @@ private:
     bool dropping = false;
     bool dumping = false;
     bool clearing = false;
+    bool wiggling = false;
 
     // ---- Counters & Timing ----
     int weightCount = 0;

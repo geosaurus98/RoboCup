@@ -31,7 +31,7 @@ void debugTask() {
 
     //debug.printSortingState();
     //debug.printWeightCount();
-    //debug.displayTask();
+    debug.displayTask();
     // debug.ledOff();
     Serial.println();
 }
@@ -58,9 +58,12 @@ void Debug::displayTask() {
     display.setCursor(0, 0);
 
     displayHeading();
+    
     //displayDetectingSensor();
     
     //displayColour();
+    displayTargetSensors();
+    displayDistanceSensors();
     display.display();        
 }
 
@@ -90,6 +93,25 @@ void Debug::displayHeading() {
     display.print(navigation.getCurrentHeading());
     display.print(" DH:");
     display.print(navigation.getDesiredHeading());
+    display.print("| ");
+}
+
+void Debug::displayTargetSensors() {
+    display.print("T:");
+    for (int i = 0; i < TARGET_SENSOR_COUNT; i++) {
+        display.print(sensors.getTargetSensor(i));
+        display.print(" ");
+    }
+    display.print("| ");
+}
+
+void Debug::displayDistanceSensors() {
+    display.print("D:");
+    for (int i = 0; i < DISTANCE_SENSOR_COUNT; i++) {
+        display.print(sensors.getDistanceSensor(i));
+        display.print(" ");
+    }
+    display.print("| ");
 }
 
 // ====== LED Setup and Control ======

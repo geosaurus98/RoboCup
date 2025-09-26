@@ -109,7 +109,7 @@ private:
     #define REVERSE_DURATION 700           // Duration to reverse after a collision
     #define TURN_DURATION 3000 
     #define SIDE_TURN_DURATION 1100         // Maximum duration for side weight turns
-    #define SIDE_TURN_ANGLE 85              // Target turn angle for side weight detection
+    #define SIDE_TURN_ANGLE 90              // Target turn angle for side weight detection
     #define SIDE_TURN_TIMEOUT 2000          // Maximum time to wait for turn completion
     unsigned long reverseStartTime;         // Timestamp for reverse start
     unsigned long randomiseStartTime;
