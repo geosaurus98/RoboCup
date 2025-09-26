@@ -25,6 +25,9 @@ void debugTask() {
     // debug.printSwitch();
     // debug.printTargetDifference();
     // debug.printAcceleration();
+    // debug.printGravity();
+    // debug.printRotation();
+
     //debug.printHeading();
     //debug.printDetectingSensors();
     //debug.printInductive();
@@ -217,8 +220,24 @@ void Debug::printTargetDifference() {
 }
 
 void Debug::printAcceleration() {
-    double ax = sensors.getAccelX();  
-    Serial.printf("Accl:%+6.2f | ", ax);
+    double ax = sensors.getAccelX();
+    double ay = sensors.getAccelY();
+    double az = sensors.getAccelZ();  
+    Serial.printf("Accl:X=%+6.2f Y=%+6.2f Z=%+6.2f | ", ax, ay, az);
+}
+
+void Debug::printGravity() {
+    double gx = sensors.getGravityX();
+    double gy = sensors.getGravityY();
+    double gz = sensors.getGravityZ();
+    Serial.printf("Grav:X=%+6.2f Y=%+6.2f Z=%+6.2f | ", gx, gy, gz);
+}
+
+void Debug::printRotation() {
+    double heading = sensors.getHeading();
+    double pitch = sensors.getPitch();
+    double roll = sensors.getRoll();  
+    Serial.printf("Rot:H=%+6.2f P=%+6.2f R=%+6.2f | ", heading, pitch, roll);
 }
 
 void Debug::printHeading() {

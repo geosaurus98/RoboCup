@@ -118,12 +118,12 @@ public:
 
     // ====== IMU ======
     void updateIMU();    // call this once per cycle
-    double getAccelX() const { return accel.x; }
-    double getAccelY() const { return accel.y; }
-    double getAccelZ() const { return accel.z; }
-    double getPitch()  const { return euler.pitch; }
-    double getRoll()   const { return euler.roll; }
-    double getHeading()const { return euler.heading; }
+    double getAccelX()   const { return accel.x; }
+    double getAccelY()   const { return accel.y; }
+    double getAccelZ()   const { return accel.z; }
+    double getPitch()    const { return euler.pitch; }
+    double getRoll()     const { return euler.roll; }
+    double getHeading()  const { return euler.heading; }
     double getGravityX() const { return gravity.x; }
     double getGravityY() const { return gravity.y; }
     double getGravityZ() const { return gravity.z; }

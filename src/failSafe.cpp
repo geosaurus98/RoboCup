@@ -39,3 +39,7 @@ bool FailSafe::reverseTimeout() {
 void FailSafe::resetReverseTimeout() {
     reverseCountExceeded = false;
 }
+
+void FailSafe::OnRamp() {
+    // Trigger FailSafe escape
+}

@@ -15,6 +15,7 @@ public:
     void reverseCountIncrement();
     bool reverseTimeout();
     void resetReverseTimeout();
+    void OnRamp();
 };
 
 

@@ -61,10 +61,13 @@ public:
     void printUltrasoundSensors();
     void printInductive();
     void printSwitch();
-    void printAcceleration();
     void printDetectingSensors();
     void printRearTOF();
     
+    // ---- IMU Readings ----
+    void printAcceleration();
+    void printGravity();
+    void printRotation();
 
     // ---- Controller Debugging ----
     void printOutput();
