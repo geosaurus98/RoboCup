@@ -283,33 +283,78 @@ int32_t Sensors::minSensorIndex() {
     return idx;
 }
 
+// ====== sensors.cpp ======
 void Sensors::updateIMU() {
-    // Acceleration
+    // --- Acceleration ---
     if (bno.getEvent(&accelEvent, Adafruit_BNO055::VECTOR_ACCELEROMETER)) {
-        accel.x = accelEvent.acceleration.x;
-        accel.y = accelEvent.acceleration.y;
-        accel.z = accelEvent.acceleration.z;
+        accelXbuf[accelIndex] = accelEvent.acceleration.x;
+        accelYbuf[accelIndex] = accelEvent.acceleration.y;
+        accelZbuf[accelIndex] = accelEvent.acceleration.z;
+
+        accelIndex = (accelIndex + 1) % N;
+        if (accelIndex == 0) accelFilled = true;
+
+        int count = accelFilled ? N : accelIndex;
+        float sumX=0, sumY=0, sumZ=0;
+        for (int i=0; i<count; i++) {
+            sumX += accelXbuf[i];
+            sumY += accelYbuf[i];
+            sumZ += accelZbuf[i];
+        }
+        accelXsm = sumX / count;
+        accelYsm = sumY / count;
+        accelZsm = sumZ / count;
     }
 
-    // Euler angles
+    // --- Euler Angles ---
     if (bno.getEvent(&eulerEvent, Adafruit_BNO055::VECTOR_EULER)) {
-        euler.heading = eulerEvent.orientation.x;
-        euler.pitch   = eulerEvent.orientation.y;
-        euler.roll    = eulerEvent.orientation.z;
+        headingBuf[eulerIndex] = eulerEvent.orientation.x;
+        pitchBuf[eulerIndex]   = eulerEvent.orientation.y;
+        rollBuf[eulerIndex]    = eulerEvent.orientation.z;
+
+        eulerIndex = (eulerIndex + 1) % N;
+        if (eulerIndex == 0) eulerFilled = true;
+
+        int count = eulerFilled ? N : eulerIndex;
+        float sumH=0, sumP=0, sumR=0;
+        for (int i=0; i<count; i++) {
+            sumH += headingBuf[i];
+            sumP += pitchBuf[i];
+            sumR += rollBuf[i];
+        }
+        headingSm = sumH / count;
+        pitchSm   = sumP / count;
+        rollSm    = sumR / count;
     }
 
-    // Gravity vector
+    // --- Gravity Vector ---
     if (bno.getEvent(&gravityEvent, Adafruit_BNO055::VECTOR_GRAVITY)) {
-        gravity.x = gravityEvent.acceleration.x;
-        gravity.y = gravityEvent.acceleration.y;
-        gravity.z = gravityEvent.acceleration.z;
+        gravityXbuf[gravityIndex] = gravityEvent.acceleration.x;
+        gravityYbuf[gravityIndex] = gravityEvent.acceleration.y;
+        gravityZbuf[gravityIndex] = gravityEvent.acceleration.z;
+
+        gravityIndex = (gravityIndex + 1) % N;
+        if (gravityIndex == 0) gravityFilled = true;
+
+        int count = gravityFilled ? N : gravityIndex;
+        float sumX=0, sumY=0, sumZ=0;
+        for (int i=0; i<count; i++) {
+            sumX += gravityXbuf[i];
+            sumY += gravityYbuf[i];
+            sumZ += gravityZbuf[i];
+        }
+        gravityXsm = sumX / count;
+        gravityYsm = sumY / count;
+        gravityZsm = sumZ / count;
     }
 }
+
 
 
 void Sensors::sendIMUValues() {
     // Readable IMU output: IMU: Pitch=..., Roll=..., Gx=..., Gy=..., Gz=...
     BT.print("IMU: ");
+    BT.print("Heading="); BT.print(getHeading(), 2); BT.print(", ");
     BT.print("Pitch="); BT.print(getPitch(), 2); BT.print(", ");
     BT.print("Roll=");  BT.print(getRoll(), 2);  BT.print(", ");
     BT.print("Gx=");    BT.print(getGravityX(), 2); BT.print(", ");

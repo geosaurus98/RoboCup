@@ -54,6 +54,28 @@ private:
 
     struct { double x,y,z; } accel, gravity;
     struct { double heading, pitch, roll; } euler;
+    
+    static const int N = 10;  // window size
+
+    // accel
+    float accelXbuf[N], accelYbuf[N], accelZbuf[N];
+    int accelIndex = 0;
+    bool accelFilled = false;
+    float accelXsm = 0, accelYsm = 0, accelZsm = 0;
+
+    // euler
+    float headingBuf[N], pitchBuf[N], rollBuf[N];
+    int eulerIndex = 0;
+    bool eulerFilled = false;
+    float headingSm = 0, pitchSm = 0, rollSm = 0;
+
+    // gravity
+    float gravityXbuf[N], gravityYbuf[N], gravityZbuf[N];
+    int gravityIndex = 0;
+    bool gravityFilled = false;
+    float gravityXsm = 0, gravityYsm = 0, gravityZsm = 0;
+
+    
 
     // ---- Metal Detection ----
     bool metalDetected;
@@ -118,18 +140,23 @@ public:
 
     // ====== IMU ======
     void updateIMU();    // call this once per cycle
-    double getAccelX()   const { return accel.x; }
-    double getAccelY()   const { return accel.y; }
-    double getAccelZ()   const { return accel.z; }
-    double getPitch()    const { return euler.pitch; }
-    double getRoll()     const { return euler.roll; }
-    double getHeading()  const { return euler.heading; }
-    double getGravityX() const { return gravity.x; }
-    double getGravityY() const { return gravity.y; }
-    double getGravityZ() const { return gravity.z; }
+
+    // Acceleration (smoothed)
+    double getAccelX()   const { return accelXsm; }
+    double getAccelY()   const { return accelYsm; }
+    double getAccelZ()   const { return accelZsm; }
+
+    // Euler angles (smoothed)
+    double getPitch()    const { return pitchSm; }
+    double getRoll()     const { return rollSm; }
+    double getHeading()  const { return headingSm; }
+
+    // Gravity vector (smoothed)
+    double getGravityX() const { return gravityXsm; }
+    double getGravityY() const { return gravityYsm; }
+    double getGravityZ() const { return gravityZsm; }
 
     void sendIMUValues();
-
 
 };
 
