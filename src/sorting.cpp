@@ -139,12 +139,27 @@ void Sorting::dumpWeight() {
     if (!dumping) {
         dumpStartTime = currentTime;
         dumping = true;
+        wiggling = false;
     }
+    
+    // Open gate immediately
     movement.openGate();
+    
+    // Start wiggling immediately after gate opens
+    if (!wiggling && (currentTime - dumpStartTime) >= WIGGLE_START_DELAY) {
+        wiggling = true;
+    }
+    
+    // Perform wiggle motion during dump
+    if (wiggling && (currentTime - dumpStartTime) < (WIGGLE_START_DELAY + WIGGLE_DURATION)) {
+        movement.wiggleDump();
+    }
 
     if (currentTime - dumpStartTime >= DUMP_PERIOD) {
         movement.closeGate();
         weightCount = 0;
+        wiggling = false;
+        dumping = false;
         reset();
     }
 }
@@ -154,6 +169,7 @@ void Sorting::reset() {
     movement.leftServoMove(LEFT_SERVO_RESET);
     movement.rightServoMove(RIGHT_SERVO_RESET);
     movement.closeGate();
+    movement.stopWiggling();  // Ensure wiggling is stopped
     changeInAngle = 0;
     metalDetected = false;
     weightDetected = false;
@@ -161,6 +177,7 @@ void Sorting::reset() {
     depositing = false;
     dropping = false;
     dumping = false;
+    wiggling = false;
     lastActivityTime = millis();  // Initialize activity timer
 }
 

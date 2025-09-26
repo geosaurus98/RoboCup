@@ -101,6 +101,9 @@ public:
     // Array to track consecutive zero counts for each sensor
     unsigned long lastUpdateTime[TARGET_SENSOR_COUNT];
     int lastReading[TARGET_SENSOR_COUNT];
+    
+    // TOF setup timer
+    unsigned long lastTOFSetupTime;
 
     // ---- Filtered Sensor Buffers ----
     using SensorBuffer = CircularBuffer<int32_t, BUFF_SIZE>;
@@ -120,6 +123,7 @@ public:
     void updateTargetSensors();
     void updateDistanceSensors();
     void checkTimeout();
+    void checkTOFSetupTimer();  // Check if TOF setup should be run
 
     void filterReadings();
     int32_t getBufferAverage(const SensorBuffer &buf);

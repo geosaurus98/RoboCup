@@ -29,8 +29,7 @@ void Controller::calculateError() {
             error = getWallProximityError();
             break;
         case goalState::gotoHeading:
-            //error = getHeadingError();
-            error = getWallError();
+            error = getHeadingError();
             break;
     }
 }
@@ -59,6 +58,7 @@ void Controller::calculateTurnDirection() {
 
     switch (currentGoal) {
         case goalState::pickupWeight: {
+            debug.greenLed();
             if (weightDetector.weightDetectedFront()) {
                 leftSideError  = sensors.getTargetSensor(2);
                 rightSideError = sensors.getTargetSensor(4);
@@ -67,16 +67,11 @@ void Controller::calculateTurnDirection() {
                     std::swap(leftSideError, rightSideError);
                 }
             }
-
-            // Side weight detection now handled by drive state, no turn direction needed
-            if (currentDetection == detectionState::weightDetectedSide) {
-                currentTurnDirection = turnDirection::forward;  // Let drive state handle the turning
-                return;
-            }
             break;
         }
 
         case goalState::avoidWall: {
+            debug.redLed();
             rotating = (currentDrive == driveState::Rotate);
 
             if (rotating) {
@@ -120,7 +115,54 @@ void Controller::calculateTurnDirection() {
         }
 
         case goalState::gotoHeading: {
+            debug.yellowLed();
+            // Get current and desired headings
+            int currentHeading = navigation.getCurrentHeading();
+            int desiredHeading = navigation.getDesiredHeading();
             
+            // Calculate the difference
+            int headingDifference = desiredHeading - currentHeading;
+            
+            // Normalize to [-180, 180] range for shortest path
+            if (headingDifference > 180) {
+                headingDifference -= 360;
+            } else if (headingDifference < -180) {
+                headingDifference += 360;
+            }
+            
+            // Determine turn direction based on shortest path
+            if (abs(headingDifference) < 10) {  // Close enough to target heading
+                currentTurnDirection = turnDirection::forward;
+            } else {
+                // Check for walls on the side of the intended turn direction
+                bool leftSideBlocked = sensors.getDistanceSensor(0) < 300 || sensors.getDistanceSensor(1) < 300;  // Left side sensors
+                bool rightSideBlocked = sensors.getDistanceSensor(5) < 300 || sensors.getDistanceSensor(4) < 300; // Right side sensors
+
+                // Determine the natural shortest turn direction
+                bool shortestTurnRight = headingDifference > 0;
+                
+                if (shortestTurnRight) {
+                    // Want to turn right, but check if right side is blocked
+                    if (rightSideBlocked && !leftSideBlocked) {
+                        // Right side blocked, use longer path (turn left)
+                        currentTurnDirection = turnDirection::left;
+                    } else {
+                        // Right side clear or both blocked, use shortest path (turn right)
+                        currentTurnDirection = turnDirection::right;
+                    }
+                } else {
+                    // Want to turn left, but check if left side is blocked
+                    if (leftSideBlocked && !rightSideBlocked) {
+                        // Left side blocked, use longer path (turn right)
+                        currentTurnDirection = turnDirection::right;
+                    } else {
+                        // Left side clear or both blocked, use shortest path (turn left)
+                        currentTurnDirection = turnDirection::left;
+                    }
+                }
+            }
+            
+            return;
             break;
         }
     }
@@ -159,9 +201,21 @@ int32_t Controller::getWallProximityError() {
 
 // -- Heading alignment logic --
 int32_t Controller::getHeadingError() {
-    double current = abs(navigation.getCurrentHeading());
-    double desired = abs(navigation.getDesiredHeading());
-    return abs(desired - current) * HEADING_SCALER;
+    int current = navigation.getCurrentHeading();
+    int desired = navigation.getDesiredHeading();
+    
+    // Calculate the shortest angle difference
+    int headingDifference = desired - current;
+    
+    // Normalize to [-180, 180] range for shortest path
+    if (headingDifference > 180) {
+        headingDifference -= 360;
+    } else if (headingDifference < -180) {
+        headingDifference += 360;
+    }
+    
+    // Return absolute error scaled for PID control
+    return abs(headingDifference) * HEADING_SCALER;
 }
 
 int32_t Controller::getWallError() {

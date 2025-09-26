@@ -27,9 +27,7 @@ bool ObstacleDetection::wallTooClose() {
             (sensors.getDistanceSensor(2) < FRONT_MIN_WALL_DISTANCE) ||
             (sensors.getDistanceSensor(3) < FRONT_MIN_WALL_DISTANCE) || 
             (sensors.getDistanceSensor(4) < FRONT_SIDE_MIN_WALL_DISTANCE) ||
-            (sensors.getDistanceSensor(5) < SIDE_MIN_WALL_DISTANCE) || 
-            (sensors.getTargetSensor(3) < FRONT_MIN_WALL_DISTANCE) ||  
-            (sensors.getTargetSensor(5) < FRONT_MIN_WALL_DISTANCE);
+            (sensors.getDistanceSensor(5) < SIDE_MIN_WALL_DISTANCE);
     } 
     return false;
 }
@@ -37,12 +35,22 @@ bool ObstacleDetection::wallTooClose() {
 // ====== General Wall Detection in Path ======
 // Returns true if any wall is within the defined detection range
 bool ObstacleDetection::wallInPath() {
+    // Use more restrictive thresholds for path blocking - only block when closer
+    return (sensors.getDistanceSensor(2) < 450) ||  // Old: FRONT_RANGING_THRESHOLD (700)
+           (sensors.getDistanceSensor(3) < 450) ||  // Old: FRONT_RANGING_THRESHOLD (700)
+           (sensors.getDistanceSensor(1) < 350) ||  // Old: FRONT_SIDE_RANGING_THRESHOLD (600)
+           (sensors.getDistanceSensor(4) < 350) ||  // Old: FRONT_SIDE_RANGING_THRESHOLD (600)
+           (sensors.getDistanceSensor(0) < 300) ||  // Old: SIDE_RANGING_THRESHOLD (450)
+           (sensors.getDistanceSensor(5) < 300);    // Old: SIDE_RANGING_THRESHOLD (450)
+    
+    /* Original implementation:
     return (sensors.getDistanceSensor(2) < FRONT_RANGING_THRESHOLD) ||
            (sensors.getDistanceSensor(3) < FRONT_RANGING_THRESHOLD) ||
            (sensors.getDistanceSensor(1) < FRONT_SIDE_RANGING_THRESHOLD) ||
            (sensors.getDistanceSensor(4) < FRONT_SIDE_RANGING_THRESHOLD) || 
            (sensors.getDistanceSensor(0) < SIDE_RANGING_THRESHOLD) ||
            (sensors.getDistanceSensor(5) < SIDE_RANGING_THRESHOLD);
+    */
 }
 
 bool ObstacleDetection::inCorridor() {
