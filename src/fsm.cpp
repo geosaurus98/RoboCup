@@ -67,7 +67,19 @@ void DriveStateController::updateDriveState() {
     switch (currentDetectionState) {
         case detectionState::homeBase:
             if (sorter.getWeightCount() > 0) {  
-                if (navigation.rotateToAngle(START_HEADING)) {  
+                // Calculate shortest angle difference to determine if aligned
+                int currentHeading = navigation.getCurrentHeading();
+                int headingDifference = START_HEADING - currentHeading;
+                
+                // Normalize to [-180, 180] range for shortest path
+                if (headingDifference > 180) {
+                    headingDifference -= 360;
+                } else if (headingDifference < -180) {
+                    headingDifference += 360;
+                }
+                
+                // Check if we're close enough to the target heading
+                if (abs(headingDifference) < 15) {  // Within 15 degrees - aligned
                     currentDriveState = driveState::Stop;  
                     
                     if (!obstacleDetector.wallToRear()) {
@@ -76,7 +88,12 @@ void DriveStateController::updateDriveState() {
                         currentDriveState = driveState::Forward;
                     }
                 } else {
-                    currentDriveState = driveState::Rotate;
+                    // Turn in the shortest direction to reach START_HEADING
+                    if (headingDifference > 0) {
+                        currentDriveState = driveState::TurnRight;  // Turn right to increase heading
+                    } else {
+                        currentDriveState = driveState::TurnLeft;   // Turn left to decrease heading
+                    }
                 }
             } else {  
                 currentDriveState = driveState::Normal; 
@@ -145,7 +162,14 @@ void DriveStateController::updateDriveState() {
             currentDriveState = driveState::Normal;
             break;
         default:
-            currentDriveState = driveState::Normal;
+            // Check if we're in gotoHeading mode
+            auto currentGoalState = goalStateController.getCurrentGoalState();
+            if (currentGoalState == goalState::gotoHeading) {
+                // Use normal drive with PID navigation control
+                currentDriveState = driveState::Normal;
+            } else {
+                currentDriveState = driveState::Normal;
+            }
             break;
     }
 }
@@ -183,7 +207,7 @@ void DetectionStateController::updateDetectionState() {
             break;
         case detectionState::scanning:
             // Reset side turning when entering scanning
-            debug.redLed();
+            //debug.redLed();
             driveStateController.resetSideTurning();
             
             if (weightDetector.weightDetectedFront()) {
@@ -194,14 +218,14 @@ void DetectionStateController::updateDetectionState() {
             break;
 
         case detectionState::weightDetectedFront:
-            debug.greenLed();
+            //debug.greenLed();
             if (weightDetector.detectionTimeoutFront()) {
                 currentDetectionState = detectionState::scanning;
             }
             break;
 
         case detectionState::weightDetectedSide:
-            debug.yellowLed();
+            //debug.yellowLed();
             if (weightDetector.weightDetectedFront()) {
                 currentDetectionState = detectionState::weightDetectedFront;
             } else if (weightDetector.detectionTimeoutSide() && 
@@ -229,11 +253,57 @@ void DetectionStateController::updateDetectionState() {
 
 void GoalStateController::updateGoalState() {
     auto currentDetection = detectionStateController.getCurrentDetectionState();
-    if (currentDetection == detectionState::weightDetectedFront || currentDetection == detectionState::weightDetectedSide) {
-        currentGoalState = goalState::pickupWeight;
-    } else {
+    int weightCount = sorter.getWeightCount();
+    bool wallInPath = obstacleDetector.wallInPath();
+    bool wallClose = obstacleDetector.wallTooClose();
+    bool atHome = homing.atHomeBase();
+    bool shouldReturn = homing.shouldReturnToBase();
+    bool weightDetected = (currentDetection == detectionState::weightDetectedFront || currentDetection == detectionState::weightDetectedSide);
+    
+    goalState previousGoalState = currentGoalState;
+    unsigned long currentTime = millis();
+    
+    // Update wall avoidance tracking - only for heading navigation blocking
+    if (wallInPath) {  // Only wallInPath blocks heading navigation, not weight pickup
+        inAvoidanceMode = true;
+        lastWallAvoidTime = currentTime;
+    }
+    // wallClose is handled separately and blocks everything including weight pickup
+    
+    // Check if enough time has passed since last wall avoidance
+    bool wallClearTimeoutReached = (currentTime - lastWallAvoidTime) >= WALL_CLEAR_TIMEOUT;
+    
+    // Priority 1: Always avoid immediate walls
+    if (wallClose) {
         currentGoalState = goalState::avoidWall;
     } 
+    // Priority 2: Weight detection (allowed even if wall in heading path, just not if wall too close)
+    else if (weightDetected && weightCount < MAX_WEIGHTS) {
+        currentGoalState = goalState::pickupWeight;
+        // Don't reset avoidance mode here - keep it for heading navigation logic
+    } 
+    // Priority 3: Goto heading (only if path is clear and sufficient time has passed)
+    else if ((!atHome && shouldReturn)) {
+        // Only switch to gotoHeading if:
+        // 1. No wall in path, AND
+        // 2. Either not in avoidance mode, OR enough time has passed since last avoidance
+        if (!wallInPath && (!inAvoidanceMode || wallClearTimeoutReached)) {
+            currentGoalState = goalState::gotoHeading;
+            inAvoidanceMode = false;  // Clear avoidance mode when we can safely navigate
+            
+            // If we just entered gotoHeading mode, set the desired heading
+            if (previousGoalState != goalState::gotoHeading) {
+                navigation.returnHome();  // This sets the heading to return home
+            }
+        } else {
+            // Wall still in path or too soon after avoidance - stay in wall avoidance
+            currentGoalState = goalState::avoidWall;
+        }
+    } 
+    // Default: Wall avoidance
+    else {
+        currentGoalState = goalState::avoidWall;
+    }
 }
 
 // ====== Getters ======
@@ -265,4 +335,9 @@ void GoalStateController::handleReturnHome() {
         navigation.setDesiredHeading(START_HEADING);
         
     }
+}
+
+void GoalStateController::resetAvoidanceMode() {
+    inAvoidanceMode = false;
+    lastWallAvoidTime = 0;
 }
