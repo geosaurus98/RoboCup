@@ -173,11 +173,11 @@ void Movement::wiggleDump() {
     unsigned long elapsed = currentTime - wiggleStartTime;
     
     // New sequence: Left for 500ms, then Right for 1000ms (total 1500ms)
-    if (elapsed < 500) {
+    if (elapsed < 400) {
         // Slow turn left for 500ms
         leftMotorSpeed = 1100;   // Slower left turn
         rightMotorSpeed = 1900;  // Slower right motor forward
-    } else if (elapsed < 1500) {
+    } else if (elapsed < 800) {
         // Slow turn right for 1000ms
         leftMotorSpeed = 1900;   // Slower left motor forward
         rightMotorSpeed = 1100;  // Slower right turn
