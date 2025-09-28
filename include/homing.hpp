@@ -19,7 +19,7 @@ enum class baseState {
 
 class Homing {
 private:
-    #define START_HEADING 0
+    #define START_HEADING 90
     int returnHeading = START_HEADING + 180;
     bool finalDeposit = false;
 public:

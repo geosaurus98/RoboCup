@@ -132,6 +132,7 @@ void Sensors::readTOFL0() {
 
 void Sensors::readRearTOF() {
     rearSensor = sensorsL0[4].readReg16Bit(sensorsL0[4].RESULT_RANGE_STATUS + 10);
+    rearSensor = (rearSensor > 800) ? 800 : rearSensor;
 }
 
 

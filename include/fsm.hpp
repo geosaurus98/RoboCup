@@ -19,7 +19,8 @@ enum class driveState {
     Reverse,
     Stop,
     TurnLeft,   // Direct left turn for weight detection
-    TurnRight   // Direct right turn for weight detection
+    TurnRight,   // Direct right turn for weight detection
+    SlowReverse
 };
 
 // Sensor-based detection states

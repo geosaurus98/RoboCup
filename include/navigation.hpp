@@ -4,6 +4,7 @@
 // ====== Include Dependencies ======
 #include "sensors.hpp"
 #include "weightDetection.hpp"
+#include "homing.hpp"
 
 // ====== Navigation Class Declaration ======
 // Handles heading tracking and rotation logic
