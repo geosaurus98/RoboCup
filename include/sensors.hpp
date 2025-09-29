@@ -24,6 +24,7 @@ private:
     #define VL53L1X_ADDRESS_START 0x35
     #define INDUCTIVE_SENSOR_PIN 25
     #define IR_SENSOR_PIN 14
+    #define SPEAKER_PIN 10
     #define BUFF_SIZE 3
     static const uint8_t sensorCount = 4;
 
@@ -42,6 +43,7 @@ private:
     // ---- Limit Switch Pins (on SX1509) ----
     const byte SX1509_AIO6 = 6;
     const byte SX1509_AIO5 = 5;
+    const byte SX1509_AIO3 = 3;
 
     // ---- IMU ----
     Adafruit_BNO055 bno = Adafruit_BNO055(55, 0x28, &Wire1);
@@ -59,7 +61,7 @@ public:
     #define TARGET_SENSOR_COUNT 8
     #define TOF_SENSOR_COUNT 8
     #define ULTRASOUND_SENSOR_COUNT 4
-    #define SWITCH_COUNT 3
+    #define SWITCH_COUNT 4
 
     // ---- Raw Sensor Values ----
     int32_t distanceSensorReadings[DISTANCE_SENSOR_COUNT];

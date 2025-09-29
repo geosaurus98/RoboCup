@@ -119,13 +119,13 @@ void DriveStateController::updateDriveState() {
             if (headingDiff < -180) headingDiff += 360;
 
             if (!at45) {
-                debug.yellowLed();
+                //debug.yellowLed();
                 if (obstacleDetector.stuckAtBase()) {
                     currentDriveState = driveState::SlowReverse;
                     break;
                 } else 
                 if (obstacleDetector.rearDistance() < 250) {
-                    debug.redLed();
+                    //debug.redLed();
                     currentDriveState = driveState::Forward;
                     break;
                 } else if (abs(headingDiff) > 15) {
@@ -313,7 +313,7 @@ void DetectionStateController::updateDetectionState() {
             break;
 
         case detectionState::wallClose:
-            debug.redLed();
+            //debug.redLed();
             if (!obstacleDetector.wallTooClose()) {
                 currentDetectionState = detectionState::scanning;
             }
@@ -394,17 +394,26 @@ void DriveStateController::resetSideTurning() {
     sideTurnTargetHeading = 0;  // Reset target heading
 }
 
-void GoalStateController::handleReturnHome() {
-    if (!returningHome) {
-        navigation.returnHome();
-        returningHome = true;
+void GoalStateController::sabotage() {
+    ColourType homeColor = homing.getHomeColour();
+    int targetHeading;
+    if (homeColor == ColourType::blue)
+        if (START_HEADING == 0)
+            targetHeading = -45;
+        else {
+            targetHeading = 45;
+        }
+    else {
+        if (START_HEADING == 0)
+            targetHeading = 45;
+        else {
+            targetHeading = -45;
+        }
     }
 
-    if (homing.atHomeBase()) {
-        returningHome = false;
-        navigation.setDesiredHeading(START_HEADING);
-        
-    }
+    
+
+
 }
 
 void GoalStateController::resetAvoidanceMode() {

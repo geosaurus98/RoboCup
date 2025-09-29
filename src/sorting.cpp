@@ -36,7 +36,7 @@ void Sorting::update() {
 // ====== Sorting FSM Handler ======
 void Sorting::testForWeight() {
     update();
-
+    snitchHeld();
     switch (currentSortingState) {
         // --- Idle state ---
         case sortingState::Waiting:
@@ -48,7 +48,6 @@ void Sorting::testForWeight() {
                 currentSortingState = sortingState::ClearWeight;
                 lastActivityTime = currentTime;  // Reset timer to prevent immediate repeat
             }
-            
             break;
 
         // --- Align weight into position ---
@@ -59,12 +58,12 @@ void Sorting::testForWeight() {
             }
             sorter.positionWeight();
             if (currentTime - positionStartTime >= POSITIONING_PERIOD) {
-                if (metalDetected) {
+                if (metalDetected || snitchHeld()) {
                     currentSortingState = sortingState::Deposit;
                 } else if (weightDetected) {
                     currentSortingState = sortingState::Drop;
                 } else {
-                    currentSortingState = sortingState::Waiting; 
+                    currentSortingState = sortingState::Waiting;
                     reset();
                 }
                 positioning = false;
@@ -180,4 +179,19 @@ void Sorting::resetWeightCount() {
     weightCount = 0;
 }
 
-
+bool Sorting::snitchHeld() {
+    static unsigned long snitchPressStart = 0;
+    bool snitchSwitch = sensors.getSwitch(3);
+    unsigned long now = millis();
+    debug.redLed();
+    if (snitchSwitch) {
+        if (snitchPressStart == 0) snitchPressStart = now;
+        if (now - snitchPressStart >= 5000) {
+            
+            return true;
+        }
+    } else {
+        snitchPressStart = 0;
+    }
+    return false;
+}

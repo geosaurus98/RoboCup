@@ -21,12 +21,15 @@ void sensorTask() {
     sensors.readRearTOF();
     sensors.checkTOFSetupTimer();  // Check if TOF setup should be run
     //bluetooth_task();  
+    tone(SPEAKER_PIN, 40000);
 }
 
 // ====== Setup & Initialization ======
 void Sensors::setupTOF() {
+    
+    //debug.yellowLed();
     io.begin(SX1509_ADDRESS);
-    debug.yellowLed();
+    
     
     for (uint8_t i = 0; i < sensorCount; i++) {
         io.pinMode(xshutPinsL0[i], OUTPUT);
@@ -69,15 +72,6 @@ void Sensors::setupTOF() {
         sensorsL1[i].setROISize(16, 4);
         sensorsL1[i].startContinuous(50);
     }
-    
-}
-
-
-void Sensors::setup() {
-    Wire.begin();
-    Wire1.begin();
-    Wire.setClock(150000); //??? was 400000 will tis said do this
-    setupTOF(); 
 
     //Rear Sensor 
     io.pinMode(xshutPinsL0[4], OUTPUT);
@@ -95,11 +89,25 @@ void Sensors::setup() {
     sensorsL0[4].setMeasurementTimingBudget(50000);
     sensorsL0[4].setAddress(VL53L0X_ADDRESS_START + 4);
     sensorsL0[4].startContinuous(50);
+
     
     io.begin(0x3E);  
+    io.pinMode(SX1509_AIO3, INPUT);
     io.pinMode(SX1509_AIO6, INPUT);
     io.pinMode(SX1509_AIO5, INPUT);
+}
 
+
+void Sensors::setup() {
+    Wire.begin();
+    Wire1.begin();
+    Wire.setClock(150000); //??? was 400000 will tis said do this
+    
+    setupTOF(); 
+
+
+    pinMode(SPEAKER_PIN, OUTPUT);
+    
     if (!bno.begin()) {
         Serial.println("NO DEVICE FOUND");
     }
@@ -149,6 +157,7 @@ void Sensors::readUltrasounds() {
 void Sensors::readSwitch() {
     switchReadings[0] = io.digitalRead(SX1509_AIO6);
     switchReadings[1] = io.digitalRead(SX1509_AIO5);
+    switchReadings[3] = io.digitalRead(SX1509_AIO3);
 }
 
 void Sensors::readInductive() {

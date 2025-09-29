@@ -229,7 +229,8 @@ void Debug::printSwitch() {
     int leftSwitch = sensors.getSwitch(0);
     int rightSwitch = sensors.getSwitch(1);
     int IR = sensors.getSwitch(2);
-    Serial.printf("SL:%d SR:%d IR:%d| ", leftSwitch, rightSwitch, IR);
+    int SN = sensors.getSwitch(3);
+    Serial.printf("SL:%d SR:%d IR:%d SN:%d| ", leftSwitch, rightSwitch, IR, SN);
 }
 
 void Debug::printTargetDifference() {
