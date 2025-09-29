@@ -336,6 +336,7 @@ void GoalStateController::updateGoalState() {
     bool wallInPath = obstacleDetector.wallInPath();
     bool wallClose = obstacleDetector.wallTooClose();
     bool atHome = homing.atHomeBase();
+    bool atEnemy = homing.atEnemyBase();
     bool shouldReturn = homing.shouldReturnToBase();
     bool weightDetected = (currentDetection == detectionState::weightDetectedFront || currentDetection == detectionState::weightDetectedSide);
     
@@ -357,22 +358,27 @@ void GoalStateController::updateGoalState() {
         currentGoalState = goalState::avoidWall;
     } 
     // Priority 2: Weight detection (allowed even if wall in heading path, just not if wall too close)
-    else if (weightDetected && weightCount < MAX_WEIGHTS) {
+    else if (weightDetected && weightCount < MAX_WEIGHTS && !atHome && !atEnemy) {
         currentGoalState = goalState::pickupWeight;
         // Don't reset avoidance mode here - keep it for heading navigation logic
     } 
     // Priority 3: Goto heading (only if path is clear and sufficient time has passed)
-    else if ((!atHome && shouldReturn)) {
+    else if ((!atHome && shouldReturn) || sabotageCaleb) {
         // Only switch to gotoHeading if:
         // 1. No wall in path, AND
         // 2. Either not in avoidance mode, OR enough time has passed since last avoidance
         if (!wallInPath && (!inAvoidanceMode || wallClearTimeoutReached)) {
             currentGoalState = goalState::gotoHeading;
             inAvoidanceMode = false;  // Clear avoidance mode when we can safely navigate
-            
+  
             // If we just entered gotoHeading mode, set the desired heading
             if (previousGoalState != goalState::gotoHeading) {
-                navigation.returnHome();  // This sets the heading to return home
+                if (sabotageCaleb) {
+                    sabotage();
+                } else {
+                    navigation.returnHome();  // This sets the heading to return home
+                }
+                
             }
         } else {
             // Wall still in path or too soon after avoidance - stay in wall avoidance
