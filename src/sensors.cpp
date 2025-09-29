@@ -1,5 +1,6 @@
 #include "sensors.hpp"
 #include "bluetooth.hpp"
+#include "failSafe.hpp"
 
 // ====== Global Sensors Instance ======
 Sensors sensors;
@@ -22,7 +23,6 @@ void sensorTask() {
     bluetooth_task();  
     sensors.updateIMU();
     sensors.checkTOFSetupTimer();  // Check if TOF setup should be run
-    //bluetooth_task();  
 }
 
 // ====== Setup & Initialization ======
@@ -288,18 +288,6 @@ int32_t Sensors::minSensorIndex() {
     return idx;
 }
 
-// ====== IMU ======
-double Sensors::getAccelX() {
-    bno.getEvent(&data, Adafruit_BNO055::VECTOR_ACCELEROMETER);
-    return data.acceleration.x;
-}
-
-double Sensors::readIMUHeading() {
-    bno.getEvent(&data, Adafruit_BNO055::VECTOR_EULER);
-    currentHeading = data.orientation.x;
-    return currentHeading;
-}
-
 // ====== TOF Setup Timer ======
 void Sensors::checkTOFSetupTimer() {
     unsigned long currentTime = millis();
@@ -379,6 +367,7 @@ void Sensors::updateIMU() {
 
 
 
+
 void Sensors::sendIMUValues() {
     // Readable IMU output: IMU: Pitch=..., Roll=..., Gx=..., Gy=..., Gz=...
     BT.print("IMU: ");
@@ -388,6 +377,9 @@ void Sensors::sendIMUValues() {
     BT.print("Gx=");    BT.print(getGravityX(), 2); BT.print(", ");
     BT.print("Gy=");    BT.print(getGravityY(), 2); BT.print(", ");
     BT.print("Gz=");    BT.println(getGravityZ(), 2);
+    if (failSafe.checkIfStuck()) {
+        BT.println("** IMU indicates robot may be stuck! **");
+    }
 
 }
 

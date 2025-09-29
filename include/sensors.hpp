@@ -159,7 +159,6 @@ public:
     double getGravityX() const { return gravityXsm; }
     double getGravityY() const { return gravityYsm; }
     double getGravityZ() const { return gravityZsm; }
-
     void sendIMUValues();
 
 };

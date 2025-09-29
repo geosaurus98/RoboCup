@@ -2,6 +2,8 @@
 #define COLOUR_H
 
 #include "sensors.hpp"
+#include "bluetooth.hpp"
+#include <Adafruit_TCS34725.h>
 
 
 // ====== Colour Data Structure ======
@@ -15,12 +17,11 @@ struct Colour {
     float normBlue;
 };
 
-enum class ColourType {
+enum class ColourType : int {
     green,
     blue,
     black
 };
-
 
 class ColourSensor {
     private:
@@ -34,6 +35,7 @@ class ColourSensor {
         void colourSensor();
         Colour getCurrentColour();    
         ColourType getCurrentColourType();
+        void sendColourValues();
 };
 
 extern ColourSensor colourSensor;
