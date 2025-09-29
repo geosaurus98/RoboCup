@@ -11,6 +11,15 @@ static bool depositing = false;
 // ====== FSM Task Runner ======
 // Call this in loop/task scheduler to update all state machines
 void stateTask() {
+    static unsigned long sabotageStartTime = 0;
+    unsigned long now = millis();
+    if (sabotageCaleb) {
+        if (sabotageStartTime == 0) sabotageStartTime = now;
+        if (now - sabotageStartTime > 10000) {
+            sabotageCaleb = false;
+            movement.closeGate();
+        }
+    }
     homing.updateBase();
     weightDetector.updateWeightDetection();              // Update weight detection logic
     detectionStateController.updateDetectionState();     // Update detection FSM
