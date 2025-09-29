@@ -28,7 +28,11 @@ void Movement::setup() {
     rightServo.write(RIGHT_SERVO_RESET);
 
     // Close gate initially
-    closeGate(); 
+    if (!sabotageCaleb) {
+        closeGate(); 
+    } else {
+        gateServo.write(45); // Half-open for sabotage mode
+    }
 }
 
 // ====== Main Drive Motor Control ======

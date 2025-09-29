@@ -8,6 +8,7 @@
 #include "homing.hpp"
 #include "failSafe.hpp"
 #include "navigation.hpp"
+static bool sabotageCaleb = true;
 
 // ====== Enumerated States ======
 
