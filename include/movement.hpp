@@ -72,9 +72,8 @@ public:
     int32_t clampSpeed(int32_t speed);
     int32_t getRightMotorSpeed();
     int32_t getLeftMotorSpeed();
-    bool getIsWiggling() const;
-    void stopWiggling();
-    void shakeDump();
+    void stopMotors();
+    void startMotors();
 
     
 };

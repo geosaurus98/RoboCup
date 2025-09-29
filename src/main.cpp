@@ -88,14 +88,18 @@ void setup() {
   colourSensor.setup();
   homing.setBaseColour();
   Serial.println("Setup complete.");
+  
 }
 
 void onStart() {
   Serial.println("Robot STARTED!");
+  movement.startMotors();
 }
 
 void onStop() {
   Serial.println("Robot STOPPED!");
+  movement.stopMotors();
+  
 }
 
 
@@ -129,6 +133,7 @@ void checkStartButton() {
               onStart();
             } else {
               // Optional: toggle stop on another hold — uncomment if wanted
+              debug.yellowLed();
               started = false;
               onStop();
             }
