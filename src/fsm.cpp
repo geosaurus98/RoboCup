@@ -6,6 +6,7 @@ DriveStateController driveStateController;
 DetectionStateController detectionStateController;
 GoalStateController goalStateController;
 harvesterState harvesterCondition;
+static bool depositing = false;
 
 // ====== FSM Task Runner ======
 // Call this in loop/task scheduler to update all state machines
@@ -19,7 +20,7 @@ void stateTask() {
 }
 
 bool DriveStateController::randomiseMovement() {
-    if (obstacleDetector.rampFound() || harvesterCondition == harvesterState::reallyStuck) {
+    if ((obstacleDetector.rampFound() || harvesterCondition == harvesterState::reallyStuck) && !homing.atHomeBase()) {
         return true;
     } else {
         return false;
@@ -47,6 +48,9 @@ void DriveStateController::updateDriveState() {
         return;
     }
     
+    if (!homing.atHomeBase()) {
+        movement.closeGate();
+    }
 
     // Start reversing on collision
     if (currentDetectionState == detectionState::collision && !reversing) {
@@ -66,40 +70,106 @@ void DriveStateController::updateDriveState() {
     // Determine drive state based on detection
     switch (currentDetectionState) {
         case detectionState::homeBase:
-            if (sorter.getWeightCount() > 0) {  
-                // Calculate shortest angle difference to determine if aligned
-                int currentHeading = navigation.getCurrentHeading();
-                int headingDifference = START_HEADING - currentHeading;
-                
-                // Normalize to [-180, 180] range for shortest path
-                if (headingDifference > 180) {
-                    headingDifference -= 360;
-                } else if (headingDifference < -180) {
-                    headingDifference += 360;
+        {
+            static bool at45 = false;
+            static bool backedUp = false;
+            static bool gateOpened = false;
+            static bool forwardDone = false;
+            static bool reverseDone = false;
+            ColourType homeColor = homing.getHomeColour();
+            
+            static unsigned long actionStartTime = 0;
+            unsigned long now = millis();
+            int weightCount = sorter.getWeightCount();
+
+            if (weightCount == 0) {
+                // No weights, continue normal operation
+                currentDriveState = driveState::Normal;
+                // Reset state for next time
+                at45 = false;
+                backedUp = false;
+                gateOpened = false;
+                forwardDone = false;
+                reverseDone = false;
+                actionStartTime = 0;
+                break;
+            }
+            
+
+            depositing = true;
+            int targetHeading;
+            // Step 1: Rotate to 45 degrees (assume 45 is the target corner heading)
+            if (homeColor == ColourType::blue)
+                if (START_HEADING == 0)
+                    targetHeading = -45;
+                else {
+                    targetHeading = 45;
                 }
-                
-                // Check if we're close enough to the target heading
-                if (abs(headingDifference) < 15) {  // Within 15 degrees - aligned
-                    currentDriveState = driveState::Stop;  
-                    
-                    if (!obstacleDetector.wallToRear()) {
-                        sorter.dumpWeight();
-                    } else {
-                        currentDriveState = driveState::Forward;
-                    }
+            else {
+                if (START_HEADING == 0)
+                    targetHeading = 45;
+                else {
+                    targetHeading = -45;
+                }
+            }
+            
+            int currentHeading = navigation.getCurrentHeading();
+            int headingDiff = targetHeading - currentHeading;
+            if (headingDiff > 180) headingDiff -= 360;
+            if (headingDiff < -180) headingDiff += 360;
+
+            if (!at45) {
+                //debug.yellowLed();
+                if (obstacleDetector.stuckAtBase()) {
+                    currentDriveState = driveState::SlowReverse;
+                    break;
+                } else 
+                if (obstacleDetector.rearDistance() < 250) {
+                    //debug.redLed();
+                    currentDriveState = driveState::Forward;
+                    break;
+                } else if (abs(headingDiff) > 15) {
+                    currentDriveState = (headingDiff > 0) ? driveState::TurnRight : driveState::TurnLeft;
+                    break;
                 } else {
-                    // Turn in the shortest direction to reach START_HEADING
-                    if (headingDifference > 0) {
-                        currentDriveState = driveState::TurnRight;  // Turn right to increase heading
-                    } else {
-                        currentDriveState = driveState::TurnLeft;   // Turn left to decrease heading
-                    }
+                    at45 = true;
                 }
-            } else {  
-                currentDriveState = driveState::Normal; 
+
+            }
+            
+
+            // Step 3: Open gate
+            if (!gateOpened) {
+                movement.openGate();
+                gateOpened = true;
+                actionStartTime = now;
+                break;
+            }
+
+            if (now - actionStartTime < 700) {
+                currentDriveState = driveState::Stop;
+                break;
+            } else if (now - actionStartTime < 1000) {
+                currentDriveState = driveState::Reverse;
+                break;
+            } else if (now - actionStartTime < 1200) {
+                currentDriveState = driveState::Forward;
+                break;
+            } else if (now - actionStartTime < 1400) {
+                currentDriveState = driveState::Stop;
+                break;
+            } else {
+                at45 = false;
+                gateOpened = false;
+                depositing = false;
+                sorter.resetWeightCount();
+                actionStartTime = 0;
+                currentDriveState = driveState::Normal;
             }
             break;
+        }
         case detectionState::wallClose:
+            
             currentDriveState = driveState::Rotate;
             break;
         case detectionState::weightDetectedSide:
@@ -184,7 +254,7 @@ void DetectionStateController::updateDetectionState() {
     }
 
     // Priority 2: Wall proximity
-    if (obstacleDetector.wallTooClose()) {
+    if (obstacleDetector.wallTooClose() && !depositing) {
         currentDetectionState = detectionState::wallClose;
         return;
     }
@@ -243,7 +313,7 @@ void DetectionStateController::updateDetectionState() {
             break;
 
         case detectionState::wallClose:
-            debug.redLed();
+            //debug.redLed();
             if (!obstacleDetector.wallTooClose()) {
                 currentDetectionState = detectionState::scanning;
             }
@@ -324,17 +394,26 @@ void DriveStateController::resetSideTurning() {
     sideTurnTargetHeading = 0;  // Reset target heading
 }
 
-void GoalStateController::handleReturnHome() {
-    if (!returningHome) {
-        navigation.returnHome();
-        returningHome = true;
+void GoalStateController::sabotage() {
+    ColourType homeColor = homing.getHomeColour();
+    int targetHeading;
+    if (homeColor == ColourType::blue)
+        if (START_HEADING == 0)
+            targetHeading = -45;
+        else {
+            targetHeading = 45;
+        }
+    else {
+        if (START_HEADING == 0)
+            targetHeading = 45;
+        else {
+            targetHeading = -45;
+        }
     }
 
-    if (homing.atHomeBase()) {
-        returningHome = false;
-        navigation.setDesiredHeading(START_HEADING);
-        
-    }
+    
+
+
 }
 
 void GoalStateController::resetAvoidanceMode() {

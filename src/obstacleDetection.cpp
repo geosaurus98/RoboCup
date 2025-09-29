@@ -62,11 +62,20 @@ bool ObstacleDetection::inCorridor() {
     return false;
 }
 
+
 bool ObstacleDetection::wallToRear() {
     return sensors.getRearSensor() < 150;
+}
+
+int ObstacleDetection::rearDistance() {
+    return sensors.getRearSensor();
 }
 
 bool ObstacleDetection::rampFound() {
     return (sensors.getTargetSensor(3) < RAMP_SET_POINT && sensors.getTargetSensor(2) < RAMP_SET_POINT) ||
             (sensors.getTargetSensor(4) < RAMP_SET_POINT && sensors.getTargetSensor(5) < RAMP_SET_POINT);
+}
+
+bool ObstacleDetection::stuckAtBase() {
+    return (sensors.getDistanceSensor(1) < 90 || sensors.getDistanceSensor(4) < 90);
 }

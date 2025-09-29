@@ -68,10 +68,18 @@ void Navigation::enemyToHomeBase() {
 
 
 void Navigation::returnHome() {
+    ColourType homeColor = homing.getHomeColour();
     if (START_HEADING == 0)
-        setDesiredHeading(START_HEADING + 180);
+        if (homeColor == ColourType::blue)
+            setDesiredHeading(170);
+        else {
+            setDesiredHeading(-170);
+        }
     else {
-        setDesiredHeading(START_HEADING + 90);
+        if (homeColor == ColourType::blue)
+            setDesiredHeading(-110);
+        else {
+            setDesiredHeading(110);
+        }
     }
-    
 }

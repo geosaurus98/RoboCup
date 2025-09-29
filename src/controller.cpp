@@ -58,7 +58,7 @@ void Controller::calculateTurnDirection() {
 
     switch (currentGoal) {
         case goalState::pickupWeight: {
-            debug.greenLed();
+            //debug.greenLed();
             if (weightDetector.weightDetectedFront()) {
                 leftSideError  = sensors.getTargetSensor(2);
                 rightSideError = sensors.getTargetSensor(4);
@@ -71,7 +71,7 @@ void Controller::calculateTurnDirection() {
         }
 
         case goalState::avoidWall: {
-            debug.redLed();
+            //debug.redLed();
             rotating = (currentDrive == driveState::Rotate);
 
             if (rotating) {
@@ -115,7 +115,7 @@ void Controller::calculateTurnDirection() {
         }
 
         case goalState::gotoHeading: {
-            debug.yellowLed();
+            //debug.yellowLed();
             // Get current and desired headings
             int currentHeading = navigation.getCurrentHeading();
             int desiredHeading = navigation.getDesiredHeading();

@@ -36,7 +36,7 @@ void Sorting::update() {
 // ====== Sorting FSM Handler ======
 void Sorting::testForWeight() {
     update();
-
+    snitchHeld();
     switch (currentSortingState) {
         // --- Idle state ---
         case sortingState::Waiting:
@@ -45,10 +45,9 @@ void Sorting::testForWeight() {
                 lastActivityTime = currentTime;  // Reset activity timer
             } else if ((currentTime - lastActivityTime) >= AUTO_POSITION_TIMEOUT) {
                 // Auto-position after 15 seconds of no activity to unstick weights
-                currentSortingState = sortingState::Positioning;
+                currentSortingState = sortingState::ClearWeight;
                 lastActivityTime = currentTime;  // Reset timer to prevent immediate repeat
             }
-            
             break;
 
         // --- Align weight into position ---
@@ -59,12 +58,12 @@ void Sorting::testForWeight() {
             }
             sorter.positionWeight();
             if (currentTime - positionStartTime >= POSITIONING_PERIOD) {
-                if (metalDetected) {
+                if (metalDetected || snitchHeld()) {
                     currentSortingState = sortingState::Deposit;
                 } else if (weightDetected) {
                     currentSortingState = sortingState::Drop;
                 } else {
-                    currentSortingState = sortingState::Waiting; 
+                    currentSortingState = sortingState::Waiting;
                     reset();
                 }
                 positioning = false;
@@ -130,8 +129,8 @@ void Sorting::dropWeight() {
 }
 
 void Sorting::clearWeight() {
-    movement.leftServoMove(70);
-    movement.rightServoMove(110);
+    movement.leftServoMove(65);
+    movement.rightServoMove(105);
     
 }
 
@@ -139,26 +138,14 @@ void Sorting::dumpWeight() {
     if (!dumping) {
         dumpStartTime = currentTime;
         dumping = true;
-        wiggling = false;
     }
-    
+
     // Open gate immediately
     movement.openGate();
-    
-    // Start wiggling immediately after gate opens
-    if (!wiggling && (currentTime - dumpStartTime) >= WIGGLE_START_DELAY) {
-        wiggling = true;
-    }
-    
-    // Perform wiggle motion during dump
-    if (wiggling && (currentTime - dumpStartTime) < (WIGGLE_START_DELAY + WIGGLE_DURATION)) {
-        movement.wiggleDump();
-    }
 
     if (currentTime - dumpStartTime >= DUMP_PERIOD) {
         movement.closeGate();
         weightCount = 0;
-        wiggling = false;
         dumping = false;
         reset();
     }
@@ -169,7 +156,6 @@ void Sorting::reset() {
     movement.leftServoMove(LEFT_SERVO_RESET);
     movement.rightServoMove(RIGHT_SERVO_RESET);
     movement.closeGate();
-    movement.stopWiggling();  // Ensure wiggling is stopped
     changeInAngle = 0;
     metalDetected = false;
     weightDetected = false;
@@ -189,4 +175,23 @@ int Sorting::getWeightCount() {
     return weightCount;
 }
 
+void Sorting::resetWeightCount() {
+    weightCount = 0;
+}
 
+bool Sorting::snitchHeld() {
+    static unsigned long snitchPressStart = 0;
+    bool snitchSwitch = sensors.getSwitch(3);
+    unsigned long now = millis();
+    debug.redLed();
+    if (snitchSwitch) {
+        if (snitchPressStart == 0) snitchPressStart = now;
+        if (now - snitchPressStart >= 5000) {
+            
+            return true;
+        }
+    } else {
+        snitchPressStart = 0;
+    }
+    return false;
+}

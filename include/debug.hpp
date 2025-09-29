@@ -30,9 +30,9 @@ extern Adafruit_SSD1306 display;
 class Debug {
 private:
     // ---- LED Control Constants ----
-    #define GREEN_LED_PIN    27
-    #define YELLOW_LED_PIN   24
-    #define RED_LED_PIN      26
+    #define GREEN_LED_PIN    24
+    #define YELLOW_LED_PIN   26
+    #define RED_LED_PIN      27
     #define NUM_LEDS         3
     #define BRIGHTNESS       200
     #define COLOR_ORDER      GYR

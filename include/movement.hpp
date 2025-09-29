@@ -11,6 +11,8 @@
 class Movement {
 private:
     // ---- Motor Speeds (PWM values) ----
+    // Shake for dumping weights
+    
     #define STATIONARY         1500
     #define BASE_SPEED_FORWARD 1900
     #define BASE_SPEED_REVERSE 1100
@@ -65,7 +67,6 @@ public:
     void driveMotors();
     void harvesterMotor();
     void harvesterJam();
-    void wiggleDump();  // Quick left-right turns for dumping
 
     // ---- Utility ----
     int32_t clampSpeed(int32_t speed);
@@ -73,6 +74,7 @@ public:
     int32_t getLeftMotorSpeed();
     bool getIsWiggling() const;
     void stopWiggling();
+    void shakeDump();
 
     
 };

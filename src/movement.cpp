@@ -34,9 +34,6 @@ void Movement::setup() {
 // ====== Main Drive Motor Control ======
 void Movement::driveMotors() {
     // Skip motor control if currently wiggling during dump
-    if (isWiggling) {
-        return;
-    }
     
     turnDirection currentTurnDirection = controller.getTurnDirection();
     driveState currentDriveState = driveStateController.getCurrentDriveState();
@@ -77,6 +74,10 @@ void Movement::driveMotors() {
         case driveState::Forward:
             leftMotorSpeed  = BASE_SPEED_FORWARD;
             rightMotorSpeed = BASE_SPEED_FORWARD;
+            break;
+        case driveState::SlowReverse:
+            leftMotorSpeed  = BASE_SPEED_REVERSE + 250;  
+            rightMotorSpeed = BASE_SPEED_REVERSE + 250;
             break;
 
         default:  // driveState::Normal
@@ -159,50 +160,7 @@ void Movement::closeGate() {
     gateServo.write(0);   // Closed position
 }
 
-// ====== Wiggle for Dumping ======
-void Movement::wiggleDump() {
-    static unsigned long wiggleStartTime = 0;
-    unsigned long currentTime = millis();
-    
-    // Initialize timing on first call
-    if (wiggleStartTime == 0) {
-        wiggleStartTime = currentTime;
-        isWiggling = true;
-    }
-    
-    unsigned long elapsed = currentTime - wiggleStartTime;
-    
-    // New sequence: Left for 500ms, then Right for 1000ms (total 1500ms)
-    if (elapsed < 400) {
-        // Slow turn left for 500ms
-        leftMotorSpeed = 1100;   // Slower left turn
-        rightMotorSpeed = 1900;  // Slower right motor forward
-    } else if (elapsed < 800) {
-        // Slow turn right for 1000ms
-        leftMotorSpeed = 1900;   // Slower left motor forward
-        rightMotorSpeed = 1100;  // Slower right turn
-    } else {
-        // Wiggle complete - stop movement
-        leftMotorSpeed = STATIONARY;
-        rightMotorSpeed = STATIONARY;
-        isWiggling = false;
-        wiggleStartTime = 0;  // Reset for next use
-        return;
-    }
-    
-    // Send PWM signals directly during wiggle
-    leftMotor.writeMicroseconds(clampSpeed(leftMotorSpeed));
-    rightMotor.writeMicroseconds(clampSpeed(rightMotorSpeed));
-}
 
-// ====== Utility Functions ======
-bool Movement::getIsWiggling() const {
-    return isWiggling;
-}
-
-void Movement::stopWiggling() {
-    isWiggling = false;
-}
 
 int32_t Movement::clampSpeed(int32_t speed) {
     if (speed > MAX_SPEED) speed = MAX_SPEED;

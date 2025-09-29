@@ -20,9 +20,7 @@ enum class baseState {
 class Homing {
 private:
     #define START_HEADING 0
-    int  returnHeading = START_HEADING + 180;
-    bool finalDeposit  = false;
-
+    bool finalDeposit = false;
 public:
     int32_t currentTime;
     void setBaseColour();

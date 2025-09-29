@@ -19,7 +19,8 @@ enum class driveState {
     Reverse,
     Stop,
     TurnLeft,   // Direct left turn for weight detection
-    TurnRight   // Direct right turn for weight detection
+    TurnRight,   // Direct right turn for weight detection
+    SlowReverse
 };
 
 // Sensor-based detection states
@@ -65,7 +66,7 @@ private:
 public:
     void updateGoalState();
     goalState getCurrentGoalState();
-    void handleReturnHome();
+    void sabotage();
     void resetAvoidanceMode();  // Reset wall avoidance state
 
     const char* goalStateToString(goalState currentGoalState) {

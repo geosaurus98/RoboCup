@@ -28,7 +28,12 @@ public:
     bool wallTooClose();        // Returns true if wall proximity is unsafe
     bool inCorridor();         // Returns true if robot is in a corridor-like space
     bool wallToRear();
+    int rearDistance(); // Returns rear sensor distance in mm
     bool rampFound();
+    bool stuckAtBase();
+
+    // Safe gate opening distance (in mm)
+    static constexpr int SAFE_GATE_DISTANCE = 50;
 };
 
 // ====== Global Obstacle Detector Instance ======

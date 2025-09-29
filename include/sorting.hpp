@@ -67,6 +67,8 @@ public:
     void positionWeight();      // Prepare position before deposit
     void clearWeight();
     void dumpWeight();
+    void resetWeightCount(); // Reset the weight count to zero
+    bool snitchHeld();
 
     // ---- Setup & Reset ----
     void setup();
