@@ -1,4 +1,3 @@
-#include <Arduino.h>
 #include "movement.hpp"
 
 // ====== Global Movement Instance ======
@@ -166,4 +165,12 @@ int32_t Movement::clampSpeed(int32_t speed) {
     if (speed > MAX_SPEED) speed = MAX_SPEED;
     if (speed < MIN_SPEED) speed = MIN_SPEED;
     return speed;
+}
+
+int32_t Movement::getLeftMotorSpeed() {
+    return clampSpeed(leftMotorSpeed);
+}
+
+int32_t Movement::getRightMotorSpeed() {
+    return clampSpeed(rightMotorSpeed);
 }

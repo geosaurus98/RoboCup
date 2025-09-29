@@ -142,6 +142,8 @@ public:
             case driveState::Forward:   return "Forward";
             case driveState::TurnLeft:  return "TurnLeft";
             case driveState::TurnRight: return "TurnRight";
+            case driveState::Stop:      return "Stop";
+            case driveState::SlowReverse: return "SlowReverse";
             default:                    return "Unknown";
         }
     }

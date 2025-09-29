@@ -410,10 +410,6 @@ void GoalStateController::sabotage() {
             targetHeading = -45;
         }
     }
-
-    
-
-
 }
 
 void GoalStateController::resetAvoidanceMode() {
