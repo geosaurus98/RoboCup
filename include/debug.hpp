@@ -12,6 +12,7 @@
 #include <Adafruit_SSD1306.h>
 #include "Wire.h"
 #include "colour.hpp"
+#include "bluetooth.hpp"
 
 // These define the screen dimensions
 #define SCREEN_WIDTH 128

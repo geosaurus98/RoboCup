@@ -297,7 +297,7 @@ void DetectionStateController::updateDetectionState() {
             break;
 
         case detectionState::weightDetectedFront:
-            //debug.greenLed();
+            debug.greenLed();
             if (weightDetector.detectionTimeoutFront()) {
                 currentDetectionState = detectionState::scanning;
             }
@@ -363,7 +363,7 @@ void GoalStateController::updateGoalState() {
         // Don't reset avoidance mode here - keep it for heading navigation logic
     } 
     // Priority 3: Goto heading (only if path is clear and sufficient time has passed)
-    else if ((!atHome && shouldReturn) || sabotageCaleb) {
+    else if ((!atHome && shouldReturn) || sabotageCaleb || currentTime < 15000) {
         // Only switch to gotoHeading if:
         // 1. No wall in path, AND
         // 2. Either not in avoidance mode, OR enough time has passed since last avoidance
@@ -375,8 +375,23 @@ void GoalStateController::updateGoalState() {
             if (previousGoalState != goalState::gotoHeading) {
                 if (sabotageCaleb) {
                     sabotage();
-                } else {
+                } else if (shouldReturn){
                     navigation.returnHome();  // This sets the heading to return home
+                } else {
+                    ColourType homeColor = homing.getHomeColour();
+                    if (homeColor == ColourType::blue)
+                        if (START_HEADING == 0)
+                            navigation.setDesiredHeading(0);
+                        else {
+                            navigation.setDesiredHeading(90);
+                        }
+                    else {
+                        if (START_HEADING == 0)
+                            navigation.setDesiredHeading(0);
+                        else {
+                            navigation.setDesiredHeading(-90);
+                        }
+                    }
                 }
 
             }

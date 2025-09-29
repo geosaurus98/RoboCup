@@ -22,7 +22,7 @@ void sensorTask() {
     sensors.readRearTOF();
     sensors.checkTOFSetupTimer();  // Check if TOF setup should be run
     bluetooth_task();  
-    tone(SPEAKER_PIN, 40000);
+    //tone(SPEAKER_PIN, 40000);
 }
 
 // ====== Setup & Initialization ======
@@ -218,8 +218,16 @@ void Sensors::checkTimeout() {
 void Sensors::filterReadings() {
     for (int i = 0; i < TARGET_SENSOR_COUNT; ++i) {
         //targetSensorReadings[i] = getBufferAverage(targetSensorBuf[i]);
-        targetSensorReadings[i] = getBufferMedian(targetSensorBuf[i]);
+        
     }
+    targetSensorReadings[0] = getBufferMedian(targetSensorBuf[0]);
+    targetSensorReadings[1] = getBufferMedian(targetSensorBuf[1]);
+    targetSensorReadings[2] = getBufferAverage(targetSensorBuf[2]);
+    targetSensorReadings[3] = getBufferAverage(targetSensorBuf[3]);
+    targetSensorReadings[4] = getBufferAverage(targetSensorBuf[4]);
+    targetSensorReadings[5] = getBufferAverage(targetSensorBuf[5]);
+    targetSensorReadings[6] = getBufferMedian(targetSensorBuf[6]);
+    targetSensorReadings[7] = getBufferMedian(targetSensorBuf[7]);
     distanceSensorReadings[0] = getBufferMedian(distanceSensorBuf[0]);
     distanceSensorReadings[5] = getBufferMedian(distanceSensorBuf[5]);
 

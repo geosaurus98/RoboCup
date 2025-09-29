@@ -155,7 +155,7 @@ void Sorting::dumpWeight() {
 void Sorting::reset() {
     movement.leftServoMove(LEFT_SERVO_RESET);
     movement.rightServoMove(RIGHT_SERVO_RESET);
-    movement.closeGate();
+    //movement.closeGate();
     changeInAngle = 0;
     metalDetected = false;
     weightDetected = false;

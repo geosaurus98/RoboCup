@@ -28,7 +28,7 @@ void bluetooth_task() {
 
   // ---- Periodic Data Transmission ----
   if (millis() - lastSend > 1000) {
-    sensors.sendIMUValues();
+    //sensors.sendIMUValues();
     //sensors.sendColourValues();      // Send colour values once per second
     lastSend = millis();
   }

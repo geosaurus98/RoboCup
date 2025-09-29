@@ -167,7 +167,8 @@ void Debug::printDistanceSensors() {
 
 void Debug::printTargetSensors() {
     for (int i = 0; i < TARGET_SENSOR_COUNT; i++) {
-        Serial.printf("%5ld", sensors.getTargetSensor(i)); 
+        Serial.printf("%5ld", sensors.getTargetSensor(i));
+        BT.printf("%5ld\n",sensors.getTargetSensor(i)); 
     }
     Serial.print("|");
 }

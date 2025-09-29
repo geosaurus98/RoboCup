@@ -35,7 +35,7 @@ void Homing::updateBase() {
 
 bool Homing::shouldReturnToBase() {
     currentTime = millis();
-    if (sorter.getWeightCount() >= 2 || nearEndOfRound()) {
+    if (sorter.getWeightCount() >= 2 || (nearEndOfRound() && sorter.getWeightCount() >= 1)) {
         return true;
     } else {
         return false;
@@ -44,7 +44,9 @@ bool Homing::shouldReturnToBase() {
 }
 
 bool Homing::nearEndOfRound() {
-    if (currentTime > 700000 && !finalDeposit) {
+    currentTime = millis();
+    if (currentTime > 70000) {
+        debug.yellowLed();
         return true;
     } else {
         return false;
@@ -55,9 +57,6 @@ bool Homing::atHomeBase() {
     currentTime = millis();
     
     if (currentBase == baseState::home) {
-        if (nearEndOfRound()) {
-            finalDeposit = true;
-        }
         return true;
     }
     return false;
