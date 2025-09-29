@@ -29,7 +29,7 @@ void stateTask() {
 }
 
 bool DriveStateController::randomiseMovement() {
-    if ((obstacleDetector.rampFound() || harvesterCondition == harvesterState::reallyStuck) && !homing.atHomeBase()) {
+    if ((obstacleDetector.rampFound() || harvesterCondition == harvesterState::reallyStuck || sensors.IsStuck) && !homing.atHomeBase()) {
         return true;
     } else {
         return false;

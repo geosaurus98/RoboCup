@@ -245,7 +245,7 @@ void Debug::printAcceleration() {
 }
 
 void Debug::printHeading() {
-    int hdg = navigation.getCurrentHeading(); 
+    int hdg = sensors.getHeading(); 
     int dhdg = navigation.getDesiredHeading(); 
     Serial.printf("Head:%3d° Des:%3d°| ", hdg, dhdg);
 }

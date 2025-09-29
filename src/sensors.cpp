@@ -16,11 +16,12 @@ void sensorTask() {
     sensors.readInductive();
     sensors.updateDistanceSensors();
     sensors.updateTargetSensors();
+    sensors.updateIMU();
     //sensors.checkTimeout();
     sensors.filterReadings();
     sensors.readRearTOF();
     sensors.checkTOFSetupTimer();  // Check if TOF setup should be run
-    //bluetooth_task();  
+    bluetooth_task();  
     tone(SPEAKER_PIN, 40000);
 }
 
@@ -114,7 +115,7 @@ void Sensors::setup() {
 
     pinMode(INDUCTIVE_SENSOR_PIN, INPUT);
 
-    //bluetooth_setup();
+    bluetooth_setup();
 
     // IR
     pinMode(IR_SENSOR_PIN, INPUT);
@@ -297,15 +298,93 @@ int32_t Sensors::minSensorIndex() {
 }
 
 // ====== IMU ======
-double Sensors::getAccelX() {
-    bno.getEvent(&data, Adafruit_BNO055::VECTOR_ACCELEROMETER);
-    return data.acceleration.x;
+void Sensors::updateIMU() {
+    // --- Acceleration ---
+    bno.getEvent(&accelEvent, Adafruit_BNO055::VECTOR_ACCELEROMETER);   
+    bno.getEvent(&eulerEvent, Adafruit_BNO055::VECTOR_EULER);
+    bno.getEvent(&gravityEvent, Adafruit_BNO055::VECTOR_GRAVITY);
+
+    // --- Acceleration ---
+    {
+        accelXbuf[accelIndex] = accelEvent.acceleration.x;
+        accelYbuf[accelIndex] = accelEvent.acceleration.y;
+        accelZbuf[accelIndex] = accelEvent.acceleration.z;
+
+        accelIndex = (accelIndex + 1) % N;
+        if (accelIndex == 0) accelFilled = true;
+
+        int aCount = accelFilled ? N : accelIndex;
+        float aSumX=0, aSumY=0, aSumZ=0;
+        for (int i=0; i<aCount; ++i) {
+            aSumX += accelXbuf[i];
+            aSumY += accelYbuf[i];
+            aSumZ += accelZbuf[i];
+        }
+        accelXsm = aSumX / aCount;
+        accelYsm = aSumY / aCount;
+        accelZsm = aSumZ / aCount;
+    }
+
+
+    // --- Euler Angles ---
+    {
+        headingBuf[eulerIndex] = eulerEvent.orientation.x;
+        pitchBuf[eulerIndex]   = eulerEvent.orientation.y;
+        rollBuf[eulerIndex]    = eulerEvent.orientation.z;
+
+        eulerIndex = (eulerIndex + 1) % N;
+        if (eulerIndex == 0) eulerFilled = true;
+
+        int ecount = eulerFilled ? N : eulerIndex;
+        float sumH=0, sumP=0, sumR=0;
+        for (int i=0; i<ecount; i++) {
+            sumH += headingBuf[i];
+            sumP += pitchBuf[i];
+            sumR += rollBuf[i];
+        }
+        headingSm = sumH / ecount;
+        pitchSm   = sumP / ecount;
+        rollSm    = sumR / ecount;
+    }
+    // --- Gravity Vector ---
+    {
+        gravityXbuf[gravityIndex] = gravityEvent.acceleration.x;
+        gravityYbuf[gravityIndex] = gravityEvent.acceleration.y;
+        gravityZbuf[gravityIndex] = gravityEvent.acceleration.z;
+
+        gravityIndex = (gravityIndex + 1) % N;
+        bool gWrapped = (gravityIndex == 0);
+        if (gWrapped) gravityFilled = true;
+
+        int gCount = gravityFilled ? N : gravityIndex;
+        float gSumX=0, gSumY=0, gSumZ=0;
+        for (int i=0; i<gCount; ++i) {
+            gSumX += gravityXbuf[i];
+            gSumY += gravityYbuf[i];
+            gSumZ += gravityZbuf[i];
+        }
+        gravityXsm = gSumX / gCount;
+        gravityYsm = gSumY / gCount;
+        gravityZsm = gSumZ / gCount;
+
+        if (gWrapped) {
+            IsStuck = failSafe.checkIfStuck();
+            if (IsStuck) {
+                BT.println("** IMU indicates robot may be stuck! **");
+            }
+        }
+    }
 }
 
-double Sensors::readIMUHeading() {
-    bno.getEvent(&data, Adafruit_BNO055::VECTOR_EULER);
-    currentHeading = data.orientation.x;
-    return currentHeading;
+void Sensors::sendIMUValues() {
+    // Readable IMU output: IMU: Pitch=..., Roll=..., Gx=..., Gy=..., Gz=...
+    BT.print("IMU: ");
+    BT.print("Ax=");   BT.print(getAccelX(), 2); BT.print(", ");
+    BT.print("Ay=");   BT.print(getAccelY(), 2); BT.print(", ");
+    BT.print("Heading="); BT.print(getHeading(), 2); BT.print(", ");
+    BT.print("Gx=");    BT.print(getGravityX(), 2); BT.print(", ");
+    BT.print("Gy=");    BT.print(getGravityY(), 2); BT.print(", ");
+    BT.print("Gz=");    BT.println(getGravityZ(), 2);
 }
 
 // ====== TOF Setup Timer ======

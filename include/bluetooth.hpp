@@ -6,6 +6,7 @@
 #include "sorting.hpp"       // Custom sorting logic
 #include "movement.hpp"      // Robot movement logic
 #include "sensors.hpp"       // Sensor management and readings
+#include "colour.hpp"        // Colour sensor handling
 
 // ====== Bluetooth Serial Configuration ======
 #define BT Serial7

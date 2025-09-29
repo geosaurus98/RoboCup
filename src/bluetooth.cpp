@@ -28,6 +28,7 @@ void bluetooth_task() {
 
   // ---- Periodic Data Transmission ----
   if (millis() - lastSend > 1000) {
+    sensors.sendIMUValues();
     //sensors.sendColourValues();      // Send colour values once per second
     lastSend = millis();
   }
@@ -35,18 +36,50 @@ void bluetooth_task() {
 
 // ====== Command Processor ======
 void processCommand(String cmd) {
-  cmd.trim();                         // Remove whitespace
-  cmd.toUpperCase();                 // Normalize to uppercase for comparison
+  cmd.trim();          // Remove whitespace
+  cmd.toUpperCase();   // Normalize to uppercase
 
   Serial.print("Received command: ");
   Serial.println(cmd);
 
-  // ---- Command Handlers ----
-  if (cmd == "ADD") {
-    //sensors.increaseColourThreshold();
-  } else if (cmd == "MINUS") {
-    //sensors.decreaseColourThreshold();
+  if (cmd == "ADD XY") {
+    failSafe.Increase_Grav_Tol();
+    Serial.print("GRAV_TOL increased. New value: ");
+    Serial.println(failSafe.getGravTolXY());  // if you add a getter
+    BT.print("OK: GRAV_TOL=");
+    BT.println(failSafe.getGravTolXY());
+  } else if (cmd == "MINUS XY") {
+    failSafe.Decrease_Grav_Tol();
+    Serial.print("GRAV_TOL decreased. New value: ");
+    Serial.println(failSafe.getGravTolXY());
+    BT.print("OK: GRAV_TOL=");
+    BT.println(failSafe.getGravTolXY());
+  } else if (cmd == "ADD Z") {
+    failSafe.Increase_GravZ_Tol();
+    Serial.print("GRAVZ_TOL increased. New value: ");
+    Serial.println(failSafe.getGravTolZ());  // if you add a getter
+    BT.print("OK: GRAVZ_TOL=");
+    BT.println(failSafe.getGravTolZ());
+  } else if (cmd == "MINUS Z") {
+    failSafe.Decrease_GravZ_Tol();
+    Serial.print("GRAVZ_TOL decreased. New value: ");
+    Serial.println(failSafe.getGravTolZ());
+    BT.print("OK: GRAVZ_TOL=");
+    BT.println(failSafe.getGravTolZ());
+  } else if (cmd == "ADD QUIET") {
+    failSafe.Increase_quietneeded();
+    Serial.print("QUIET_NEEDED increased. New value: ");
+    Serial.println(failSafe.getQuietNeeded());  // if you add a getter
+    BT.print("OK: QUIET_NEEDED=");
+    BT.println(failSafe.getQuietNeeded());
+  } else if (cmd == "MINUS QUIET") {
+    failSafe.Decrease_quietneeded();
+    Serial.print("QUIET_NEEDED decreased. New value: ");
+    Serial.println(failSafe.getQuietNeeded());
+    BT.print("OK: QUIET_NEEDED=");
+    BT.println(failSafe.getQuietNeeded());
   } else {
-    Serial.println("Unknown command. Use 'ADD' to increase threshold or 'MINUS' to decrease.");
+    Serial.println("Unknown command");
+    BT.println("ERR: Unknown command");
   }
 }

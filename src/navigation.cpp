@@ -15,7 +15,7 @@ void Navigation::setup() {
 
 // ====== IMU Reading and Normalization ======
 void Navigation::readHeading() {
-    currentHeading = sensors.readIMUHeading();
+    currentHeading = sensors.getHeading();
 
     // Convert to range [-180, 180]
     if (currentHeading > 180) {

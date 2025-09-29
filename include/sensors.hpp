@@ -15,6 +15,7 @@
 #include <float.h>
 #include <algorithm>  // For std::sort
 #include <vector>
+#include "failSafe.hpp"
   
 // ====== Sensors Class Declaration ======
 class Sensors {
@@ -49,6 +50,33 @@ private:
     Adafruit_BNO055 bno = Adafruit_BNO055(55, 0x28, &Wire1);
     sensors_event_t data;
     int16_t currentHeading;
+
+    sensors_event_t accelEvent;
+    sensors_event_t eulerEvent;
+    sensors_event_t gravityEvent;
+
+    struct { double x,y,z; } accel, gravity;
+    struct { double heading, pitch, roll; } euler;
+    
+    static const int N = 10;  // window size
+
+    // accel
+    float accelXbuf[N], accelYbuf[N], accelZbuf[N];
+    int accelIndex = 0;
+    bool accelFilled = false;
+    float accelXsm = 0, accelYsm = 0, accelZsm = 0;
+
+    // euler
+    float headingBuf[N], pitchBuf[N], rollBuf[N];
+    int eulerIndex = 0;
+    bool eulerFilled = false;
+    float headingSm = 0, pitchSm = 0, rollSm = 0;
+
+    // gravity
+    float gravityXbuf[N], gravityYbuf[N], gravityZbuf[N];
+    int gravityIndex = 0;
+    bool gravityFilled = false;
+    float gravityXsm = 0, gravityYsm = 0, gravityZsm = 0;
 
 
     // ---- Metal Detection ----
@@ -115,9 +143,27 @@ public:
     int32_t minSensorIndex();
     int32_t maxSensorIndex();
 
-    // ====== IMU ======
-    double getAccelX();
-    double readIMUHeading();
+        // ====== IMU ======
+    void updateIMU();    // call this once per cycle
+
+    // Acceleration (smoothed)
+    double getAccelX()   const { return accelXsm; }
+    double getAccelY()   const { return accelYsm; }
+    double getAccelZ()   const { return accelZsm; }
+
+    // Euler angles (smoothed)
+    double getPitch()    const { return pitchSm; }
+    double getRoll()     const { return rollSm; }
+    double getHeading()  const { return headingSm; }
+
+    // Gravity vector (smoothed)
+    double getGravityX() const { return gravityXsm; }
+    double getGravityY() const { return gravityYsm; }
+    double getGravityZ() const { return gravityZsm; }
+    void sendIMUValues();
+    bool IsStuck = false;
+    bool wrapped = false;
+
 };
 
 // ====== Global Sensors Instance ======

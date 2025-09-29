@@ -22,6 +22,22 @@
 #define SORTING_INTERVAL 150
 #define COLOUR_INTERVAL 500
 
+const uint8_t BUTTON_PIN = 23; // Pin for the button
+const uint8_t LED_PIN = LED_BUILTIN;    // Pin for the built-in LED
+
+const unsigned long DEBOUNCE_MS = 50;   // debounce window
+const unsigned long HOLD_MS     = 300;  // must hold this long to trigger "start"
+
+
+bool started = false;                   // robot started flag
+
+// debounce state
+int lastRaw = HIGH;
+int stableState = HIGH;
+unsigned long lastChangeMs = 0;
+unsigned long pressedAtMs = 0;
+
+
 
 //Tasks
 Task sensor_Task(SENSOR_INTERVAL, TASK_FOREVER, &sensorTask);
@@ -71,9 +87,69 @@ void setup() {
   sorter.setup();
   colourSensor.setup();
   homing.setBaseColour();
+  Serial.println("Setup complete.");
 }
 
+void onStart() {
+  Serial.println("Robot STARTED!");
+}
+
+void onStop() {
+  Serial.println("Robot STOPPED!");
+}
+
+
+
+void checkStartButton() {
+  int raw = digitalRead(BUTTON_PIN); // HIGH when not pressed, LOW when pressed
+
+  // Detect raw changes and update debounce timer
+  if (raw != lastRaw) {
+    lastChangeMs = millis();
+    lastRaw = raw;
+  }
+
+  // If raw has been stable for DEBOUNCE_MS, consider it a stable state
+  if ((millis() - lastChangeMs) > DEBOUNCE_MS) {
+    if (raw != stableState) {
+      stableState = raw;
+
+      if (stableState == LOW) {
+        // button pressed — note time
+        pressedAtMs = millis();
+      } else {
+        // button released — check if was held long enough
+        if (pressedAtMs != 0) {
+          unsigned long heldFor = millis() - pressedAtMs;
+          pressedAtMs = 0;
+          if (heldFor >= HOLD_MS) {
+            // Confirmed start action
+            if (!started) {
+              started = true;
+              onStart();
+            } else {
+              // Optional: toggle stop on another hold — uncomment if wanted
+              started = false;
+              onStop();
+            }
+          } else {
+            // too short -> ignore as accidental tap
+          }
+        }
+      }
+    }
+  }
+    // Update LED indicator
+  digitalWrite(LED_PIN, started ? HIGH : LOW);
+}
+
+
+
+
 void loop() {
-  runner.execute();
+  checkStartButton();
+  if (started) {
+    runner.execute();
+  }
 }
 

@@ -1,4 +1,3 @@
-#include <Arduino.h>
 #include "movement.hpp"
 
 // ====== Global Movement Instance ======
@@ -115,6 +114,9 @@ void Movement::harvesterMotor() {
 void Movement::harvesterJam() {
     unsigned long currentTime = millis();
 
+    static unsigned long stuckStartTime = 0;
+    static bool reversingForStuck = false;
+
     if (sensors.getSwitch(0) || sensors.getSwitch(1) || harvesterCondition == harvesterState::reallyStuck) {
         if (!switchPressedBefore) {
             switchPressedBefore = true;
@@ -132,16 +134,28 @@ void Movement::harvesterJam() {
             debug.greenLed();
         }
         else if (elapsed >= 3000) {
-            reversing = true;
+            // When stuck, reverse for 1.5 seconds
+            if (!reversingForStuck) {
+                stuckStartTime = currentTime;
+                reversingForStuck = true;
+            }
+            if (currentTime - stuckStartTime < 1500) {
+                reversing = true;
+            } else {
+                reversing = false;
+                reversingForStuck = false;
+            }
             harvesterCondition = harvesterState::stuck;
         }
         else {
             reversing = false;
+            reversingForStuck = false;
         }
     }
     else {
         switchPressedBefore = false;
         reversing = false;
+        reversingForStuck = false;
         harvesterCondition = harvesterState::free;
     }
 }
