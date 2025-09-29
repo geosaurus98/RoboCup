@@ -35,7 +35,7 @@ void Homing::updateBase() {
 
 bool Homing::shouldReturnToBase() {
     currentTime = millis();
-    if (sorter.getWeightCount() >= 1 || nearEndOfRound()) {
+    if (sorter.getWeightCount() >= 2 || nearEndOfRound()) {
         return true;
     } else {
         return false;
