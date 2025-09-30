@@ -61,7 +61,7 @@ private:
     bool inAvoidanceMode = false;        // Flag to track if we're actively avoiding walls
     unsigned long lastWallAvoidTime = 0; // Last time we had to avoid a wall
     #define MAX_WEIGHTS 3
-    #define WALL_CLEAR_TIMEOUT 400       // Time to wait after wall avoidance before trying gotoHeading again (reduced from 2000)
+    #define WALL_CLEAR_TIMEOUT 600       // Time to wait after wall avoidance before trying gotoHeading again (reduced from 2000)
 
 public:
     void updateGoalState();

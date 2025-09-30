@@ -145,7 +145,7 @@ void Movement::harvesterJam() {
             harvesterCondition = harvesterState::stuck;
             // Reverse harvester for 1.5 seconds when stuck
             unsigned long jamStart = millis();
-            while (millis() - jamStart < 1000) {
+            while (millis() - jamStart < 200) {
                 harvester.writeMicroseconds(REVERSE_HARVESTER_SPEED);
             }
             harvester.writeMicroseconds(HARVESTER_SPEED);

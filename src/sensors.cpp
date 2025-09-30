@@ -21,8 +21,7 @@ void sensorTask() {
     sensors.filterReadings();
     sensors.readRearTOF();
     sensors.checkTOFSetupTimer();  // Check if TOF setup should be run
-    bluetooth_task();  
-    //tone(SPEAKER_PIN, 40000);
+    bluetooth_task();
 }
 
 // ====== Setup & Initialization ======

@@ -285,7 +285,7 @@ void DetectionStateController::updateDetectionState() {
             break;
 
         case detectionState::weightDetectedFront:
-            debug.greenLed();
+            //debug.greenLed();
             if (weightDetector.detectionTimeoutFront()) {
                 currentDetectionState = detectionState::scanning;
             }
@@ -346,6 +346,7 @@ void GoalStateController::updateGoalState() {
     } 
     else if ((!atHome && shouldReturn) || currentTime < 15000) {
         if (!wallInPath && (!inAvoidanceMode || wallClearTimeoutReached)) {
+            //debug.yellowLed();
             currentGoalState = goalState::gotoHeading;
             inAvoidanceMode = false;  
             
@@ -356,13 +357,13 @@ void GoalStateController::updateGoalState() {
                     ColourType homeColor = homing.getHomeColour();
                     if (homeColor == ColourType::blue)
                         if (START_HEADING == 0)
-                            navigation.setDesiredHeading(-20);
+                            navigation.setDesiredHeading(0);
                         else {
                             navigation.setDesiredHeading(70);
                         }
                     else {
                         if (START_HEADING == 0)
-                            navigation.setDesiredHeading(20);
+                            navigation.setDesiredHeading(0);
                         else {
                             navigation.setDesiredHeading(-70);
                         }
