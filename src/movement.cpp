@@ -3,13 +3,19 @@
 // ====== Global Movement Instance ======
 Movement movement;
 harvesterState harvesterCondtion;
-
+static bool stopMovement = false;
 // ====== Movement Task ======
 // Call this periodically to update movement-related components
 void movementTask() {
     controller.update();
-    movement.driveMotors();
-    movement.harvesterMotor();
+    if (!stopMovement) {
+        movement.driveMotors();
+        movement.harvesterMotor();
+    } else {
+        movement.stopMotors();
+    }
+    
+    
     movement.harvesterJam();
 }
 
@@ -25,13 +31,19 @@ void Movement::setup() {
     // Reset arm servos
     leftServo.write(LEFT_SERVO_RESET);
     rightServo.write(RIGHT_SERVO_RESET);
+    closeGate(); 
 
-    // Close gate initially
-    if (!sabotageCaleb) {
-        closeGate(); 
-    } else {
-        gateServo.write(45); // Half-open for sabotage mode
-    }
+}
+
+void Movement::stopMotors() {
+    stopMovement = true;
+    leftMotor.writeMicroseconds(STATIONARY);
+    rightMotor.writeMicroseconds(STATIONARY);
+    harvester.writeMicroseconds(STATIONARY);
+}
+
+void Movement::startMotors() {
+    stopMovement = false;
 }
 
 // ====== Main Drive Motor Control ======
@@ -114,9 +126,6 @@ void Movement::harvesterMotor() {
 void Movement::harvesterJam() {
     unsigned long currentTime = millis();
 
-    static unsigned long stuckStartTime = 0;
-    static bool reversingForStuck = false;
-
     if (sensors.getSwitch(0) || sensors.getSwitch(1) || harvesterCondition == harvesterState::reallyStuck) {
         if (!switchPressedBefore) {
             switchPressedBefore = true;
@@ -127,35 +136,27 @@ void Movement::harvesterJam() {
             switchPressedBefore = false;
             reversing = false;
             harvesterCondition = harvesterState::free;
-            debug.redLed();
         } else if (elapsed >= 6000) {
             reversing = true;
             harvesterCondition = harvesterState::reallyStuck;
-            debug.greenLed();
         }
         else if (elapsed >= 3000) {
-            // When stuck, reverse for 1.5 seconds
-            if (!reversingForStuck) {
-                stuckStartTime = currentTime;
-                reversingForStuck = true;
-            }
-            if (currentTime - stuckStartTime < 1500) {
-                reversing = true;
-            } else {
-                reversing = false;
-                reversingForStuck = false;
-            }
+            reversing = true;
             harvesterCondition = harvesterState::stuck;
+            // Reverse harvester for 1.5 seconds when stuck
+            unsigned long jamStart = millis();
+            while (millis() - jamStart < 200) {
+                harvester.writeMicroseconds(REVERSE_HARVESTER_SPEED);
+            }
+            harvester.writeMicroseconds(HARVESTER_SPEED);
         }
         else {
             reversing = false;
-            reversingForStuck = false;
         }
     }
     else {
         switchPressedBefore = false;
         reversing = false;
-        reversingForStuck = false;
         harvesterCondition = harvesterState::free;
     }
 }

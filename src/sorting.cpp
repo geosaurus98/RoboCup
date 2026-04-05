@@ -183,7 +183,6 @@ bool Sorting::snitchHeld() {
     static unsigned long snitchPressStart = 0;
     bool snitchSwitch = sensors.getSwitch(3);
     unsigned long now = millis();
-    debug.redLed();
     if (snitchSwitch) {
         if (snitchPressStart == 0) snitchPressStart = now;
         if (now - snitchPressStart >= 5000) {

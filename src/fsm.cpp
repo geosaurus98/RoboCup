@@ -11,15 +11,6 @@ static bool depositing = false;
 // ====== FSM Task Runner ======
 // Call this in loop/task scheduler to update all state machines
 void stateTask() {
-    static unsigned long sabotageStartTime = 0;
-    unsigned long now = millis();
-    if (sabotageCaleb) {
-        if (sabotageStartTime == 0) sabotageStartTime = now;
-        if (now - sabotageStartTime > 10000) {
-            sabotageCaleb = false;
-            movement.closeGate();
-        }
-    }
     homing.updateBase();
     weightDetector.updateWeightDetection();              // Update weight detection logic
     detectionStateController.updateDetectionState();     // Update detection FSM
@@ -107,7 +98,6 @@ void DriveStateController::updateDriveState() {
 
             depositing = true;
             int targetHeading;
-            // Step 1: Rotate to 45 degrees (assume 45 is the target corner heading)
             if (homeColor == ColourType::blue)
                 if (START_HEADING == 0)
                     targetHeading = -45;
@@ -145,9 +135,7 @@ void DriveStateController::updateDriveState() {
                 }
 
             }
-            
 
-            // Step 3: Open gate
             if (!gateOpened) {
                 movement.openGate();
                 gateOpened = true;
@@ -297,7 +285,7 @@ void DetectionStateController::updateDetectionState() {
             break;
 
         case detectionState::weightDetectedFront:
-            debug.greenLed();
+            //debug.greenLed();
             if (weightDetector.detectionTimeoutFront()) {
                 currentDetectionState = detectionState::scanning;
             }
@@ -342,65 +330,51 @@ void GoalStateController::updateGoalState() {
     
     goalState previousGoalState = currentGoalState;
     unsigned long currentTime = millis();
-    
-    // Update wall avoidance tracking - only for heading navigation blocking
-    if (wallInPath) {  // Only wallInPath blocks heading navigation, not weight pickup
+
+    if (wallInPath) {  
         inAvoidanceMode = true;
         lastWallAvoidTime = currentTime;
     }
-    // wallClose is handled separately and blocks everything including weight pickup
-    
-    // Check if enough time has passed since last wall avoidance
+
     bool wallClearTimeoutReached = (currentTime - lastWallAvoidTime) >= WALL_CLEAR_TIMEOUT;
     
-    // Priority 1: Always avoid immediate walls
     if (wallClose) {
         currentGoalState = goalState::avoidWall;
     } 
-    // Priority 2: Weight detection (allowed even if wall in heading path, just not if wall too close)
     else if (weightDetected && weightCount < MAX_WEIGHTS && !atHome && !atEnemy) {
         currentGoalState = goalState::pickupWeight;
-        // Don't reset avoidance mode here - keep it for heading navigation logic
     } 
-    // Priority 3: Goto heading (only if path is clear and sufficient time has passed)
-    else if ((!atHome && shouldReturn) || sabotageCaleb || currentTime < 15000) {
-        // Only switch to gotoHeading if:
-        // 1. No wall in path, AND
-        // 2. Either not in avoidance mode, OR enough time has passed since last avoidance
+    else if ((!atHome && shouldReturn) || currentTime < 15000) {
         if (!wallInPath && (!inAvoidanceMode || wallClearTimeoutReached)) {
+            //debug.yellowLed();
             currentGoalState = goalState::gotoHeading;
-            inAvoidanceMode = false;  // Clear avoidance mode when we can safely navigate
+            inAvoidanceMode = false;  
             
-            // If we just entered gotoHeading mode, set the desired heading
             if (previousGoalState != goalState::gotoHeading) {
-                if (sabotageCaleb) {
-                    sabotage();
-                } else if (shouldReturn){
-                    navigation.returnHome();  // This sets the heading to return home
+                if (shouldReturn){
+                    navigation.returnHome();  
                 } else {
                     ColourType homeColor = homing.getHomeColour();
                     if (homeColor == ColourType::blue)
                         if (START_HEADING == 0)
                             navigation.setDesiredHeading(0);
                         else {
-                            navigation.setDesiredHeading(90);
+                            navigation.setDesiredHeading(70);
                         }
                     else {
                         if (START_HEADING == 0)
                             navigation.setDesiredHeading(0);
                         else {
-                            navigation.setDesiredHeading(-90);
+                            navigation.setDesiredHeading(-70);
                         }
                     }
                 }
 
             }
         } else {
-            // Wall still in path or too soon after avoidance - stay in wall avoidance
             currentGoalState = goalState::avoidWall;
         }
     } 
-    // Default: Wall avoidance
     else {
         currentGoalState = goalState::avoidWall;
     }
@@ -422,29 +396,6 @@ driveState DriveStateController::getCurrentDriveState() {
 void DriveStateController::resetSideTurning() {
     turningToSide = false;
     sideTurnTargetHeading = 0;  // Reset target heading
-}
-
-void GoalStateController::sabotage() {
-    ColourType homeColor = homing.getHomeColour();
-    int targetHeading;
-    if (homeColor == ColourType::blue)
-        if (START_HEADING == 0)
-            targetHeading = -45;
-        else {
-            targetHeading = 45;
-        }
-    else {
-        if (START_HEADING == 0)
-            targetHeading = 45;
-        else {
-            targetHeading = -45;
-        }
-    }
-    navigation.setDesiredHeading(targetHeading);    
-
-    
-
-
 }
 
 void GoalStateController::resetAvoidanceMode() {
