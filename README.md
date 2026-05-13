@@ -1,10 +1,10 @@
 
 ---
 
-# 📦 README.md (Full Template)
+# README.md (Full Template)
 
 ````markdown
-# 🤖 Autonomous Sorting Robot
+# Autonomous Sorting Robot
 
 An embedded robotics system designed to autonomously navigate, detect objects, and sort them based on colour and weight.
 
@@ -12,21 +12,21 @@ Built using Arduino-compatible hardware with a modular architecture and task-bas
 
 ---
 
-## 🚀 Features
+## Features
 
-- 🧭 Autonomous navigation with obstacle avoidance
-- 🎨 Colour detection and classification
-- ⚖️ Weight-based sorting mechanism
-- 🔄 Finite State Machine (FSM) for behaviour control
-- ⏱️ Task scheduling using cooperative multitasking
-- 🏠 Homing capability (return-to-base)
-- 📡 Ultrasound-based distance sensing
-- 🔘 Button-controlled start/stop with debounce logic
-- 🔊 Startup buzzer melody (because why not 😄)
+- Autonomous navigation with obstacle avoidance
+- Colour detection and classification
+- Weight-based sorting mechanism
+- Finite State Machine (FSM) for behaviour control
+- Task scheduling using cooperative multitasking
+- Homing capability (return-to-base)
+- Ultrasound-based distance sensing
+- Button-controlled start/stop with debounce logic
+- Startup buzzer melody (because why not 😄)
 
 ---
 
-## 🧠 System Architecture
+## System Architecture
 
 The system is divided into modular components, each responsible for a specific subsystem:
 
@@ -45,7 +45,7 @@ The system runs using a task scheduler to simulate parallel execution.
 
 ---
 
-## ⏱️ Task Scheduling
+## Task Scheduling
 
 The robot uses the `TaskScheduler` library to run tasks at fixed intervals:
 
@@ -64,7 +64,7 @@ This allows responsive, non-blocking behaviour across all subsystems.
 
 ---
 
-## 🕹️ Control Logic
+## Control Logic
 
 The robot starts and stops using a physical button:
 
@@ -76,7 +76,7 @@ From `main.cpp`: :contentReference[oaicite:0]{index=0}
 
 ---
 
-## 🔄 Finite State Machine (FSM)
+## Finite State Machine (FSM)
 
 The FSM controls the robot’s behaviour, including:
 
@@ -90,7 +90,7 @@ This ensures structured and predictable operation.
 
 ---
 
-## 🔌 Hardware Overview
+## Hardware Overview
 
 Typical components used:
 
@@ -106,7 +106,7 @@ Typical components used:
 
 ---
 
-## 🛠️ Setup & Installation
+## Setup & Installation
 
 1. Clone the repository:
    ```bash
@@ -123,7 +123,7 @@ Typical components used:
 
 ---
 
-## ▶️ Usage
+## Usage
 
 1. Power the robot
 2. Press and hold the button to start
@@ -136,7 +136,7 @@ Typical components used:
 
 ---
 
-## 📁 File Structure
+## File Structure
 
 ```
 ├── main.cpp
@@ -154,7 +154,7 @@ Typical components used:
 
 ---
 
-## 🧪 Future Improvements
+## Future Improvements
 
 * PID tuning for smoother movement
 * Sensor fusion for better localisation
@@ -164,27 +164,14 @@ Typical components used:
 
 ---
 
-## 👨‍💻 Author
-
-Jorge – Mechatronics Engineering Student
+## Authors
+Josh Bergerson 
+George Johnson
 University of Canterbury
 
----
-
-## 🏁 Notes
-
-This project demonstrates embedded systems design, real-time task scheduling, and modular robotics architecture.
 
 ```
 
 ---
-
-## 🔧 Optional upgrades (if you want extra marks)
-
-I can also help you add:
-- 📊 System diagram (block diagram)
-- 🔁 FSM diagram (VERY good for reports)
-- 🎥 Demo section (with video/GIF)
-- 📈 Performance analysis section
 
 ---
