@@ -22,7 +22,7 @@ Built using Arduino-compatible hardware with a modular architecture and task-bas
 - Homing capability (return-to-base)
 - Ultrasound-based distance sensing
 - Button-controlled start/stop with debounce logic
-- Startup buzzer melody (because why not 😄)
+- Startup buzzer melody 
 
 ---
 
@@ -154,24 +154,9 @@ Typical components used:
 
 ---
 
-## Future Improvements
-
-* PID tuning for smoother movement
-* Sensor fusion for better localisation
-* Path planning optimisation
-* Machine learning for classification (if you’re feeling spicy 🌶️)
-* Battery monitoring system
-
----
 
 ## Authors
 Josh Bergerson 
 George Johnson
 University of Canterbury
 
-
-```
-
----
-
----
