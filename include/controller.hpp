@@ -69,7 +69,4 @@ public:
 // ====== Global Controller Instance ======
 extern Controller controller;
 
-// ====== External Update Function ======
-void controllerUpdate();
-
 #endif  // CONTROLLER_H

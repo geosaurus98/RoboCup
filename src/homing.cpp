@@ -34,7 +34,6 @@ void Homing::updateBase() {
 }
 
 bool Homing::shouldReturnToBase() {
-    currentTime = millis();
     if (sorter.getWeightCount() >= 2 || (nearEndOfRound() && sorter.getWeightCount() >= 1)) {
         return true;
     } else {
@@ -54,8 +53,6 @@ bool Homing::nearEndOfRound() {
 }   
 
 bool Homing::atHomeBase() {
-    currentTime = millis();
-    
     if (currentBase == baseState::home) {
         return true;
     }

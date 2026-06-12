@@ -34,8 +34,8 @@ private:
     SX1509 io;
 
     // ---- TOF Sensor XSHUT Pins ----
-    const uint8_t xshutPinsL0[8] = { 14, 11, 12, 13, 7};
-    const uint8_t xshutPinsL1[8] = { 0, 2, 3, 4};
+    const uint8_t xshutPinsL0[5] = { 14, 11, 12, 13, 7};
+    const uint8_t xshutPinsL1[4] = { 0, 2, 3, 4};
 
 
     VL53L0X sensorsL0[sensorCount + 1];
@@ -48,15 +48,9 @@ private:
 
     // ---- IMU ----
     Adafruit_BNO055 bno = Adafruit_BNO055(55, 0x28, &Wire1);
-    sensors_event_t data;
-    int16_t currentHeading;
-
     sensors_event_t accelEvent;
     sensors_event_t eulerEvent;
     sensors_event_t gravityEvent;
-
-    struct { double x,y,z; } accel, gravity;
-    struct { double heading, pitch, roll; } euler;
     
     static const int N = 10;  // window size
 
@@ -162,7 +156,6 @@ public:
     double getGravityZ() const { return gravityZsm; }
     void sendIMUValues();
     bool IsStuck = false;
-    bool wrapped = false;
 
 };
 

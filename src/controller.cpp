@@ -163,7 +163,6 @@ void Controller::calculateTurnDirection() {
             }
             
             return;
-            break;
         }
     }
 

@@ -21,14 +21,13 @@ class Homing {
 private:
     #define START_HEADING 0
     bool finalDeposit = false;
-public:
     int32_t currentTime;
+public:
     void setBaseColour();
     bool shouldReturnToBase();
     bool atHomeBase();
     bool atEnemyBase();
     void updateBase();
-    void checkColour();
     bool nearEndOfRound();
     baseState getCurrentBaseState();
     ColourType getHomeColour();

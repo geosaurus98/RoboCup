@@ -56,9 +56,7 @@ public:
     bool weightDetectedFront();           // Check front-facing sensors
     bool weightDetectedSide();            // Check side-facing sensors
     int32_t getTargetDifference(bool leftSide);  // Get difference per side
-    void markDetectionFront(); 
-    void markDetectionSide();             // Mark detection time
-    bool detectionTimeoutFront();       // Check if any sensor is detecting
+    bool detectionTimeoutFront();
     bool detectionTimeoutSide();
 
 

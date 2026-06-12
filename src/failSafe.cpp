@@ -1,4 +1,3 @@
-
 #include "failSafe.hpp"
 
 FailSafe failSafe;
@@ -12,7 +11,6 @@ void FailSafe::reverseCountIncrement() {
     // Increment reverse count when the robot reverses
     if (currentTime - lastReverseTime > 600) {
         reverseCount++;
-        Serial.print("YOOOOOOOOOOOOOOOOOOOOOOOOOOOO");
     }
     
     

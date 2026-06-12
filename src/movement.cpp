@@ -2,7 +2,6 @@
 
 // ====== Global Movement Instance ======
 Movement movement;
-harvesterState harvesterCondtion;
 static bool stopMovement = false;
 // ====== Movement Task ======
 // Call this periodically to update movement-related components

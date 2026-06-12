@@ -46,10 +46,9 @@ private:
     int32_t leftMotorSpeed;
     int32_t rightMotorSpeed;
 
-    unsigned long upStartTime = 0;  
-    bool reversing = false; 
+    unsigned long upStartTime = 0;
+    bool reversing = false;
     bool switchPressedBefore = false;
-    bool isWiggling = false;  // Flag to prevent drive motor override during wiggling
 
 public:
     // ---- Initialization ----

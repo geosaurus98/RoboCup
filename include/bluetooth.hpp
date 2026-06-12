@@ -22,8 +22,4 @@ void bluetooth_task();
 // Parses and responds to commands received via Bluetooth
 void processCommand(String cmd);
 
-// ====== External Sensor Instance ======
-// Reference to global sensor management object
-extern Sensors sensors;
-
 #endif  // BLUETOOTH_H

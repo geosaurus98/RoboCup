@@ -27,7 +27,7 @@ private:
     #define POSITIONING_PERIOD 500
     #define SERVO_DELAY        200
     #define DUMP_PERIOD        2500
-    #define AUTO_POSITION_TIMEOUT 10000  // Auto-position after 15 seconds of no activity
+    #define AUTO_POSITION_TIMEOUT 10000  // Auto-position after 10 seconds of no activity
     #define WIGGLE_START_DELAY 500      // Start wiggling after gate is open
     #define WIGGLE_DURATION    1500     // How long to wiggle for
 

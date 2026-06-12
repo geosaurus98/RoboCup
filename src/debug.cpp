@@ -44,11 +44,10 @@ void Debug::displaySetup() {
   // Clear the buffer
   display.clearDisplay();
 
-  display.setTextSize(1);             // small text
+  display.setTextSize(1);
   display.setTextColor(SSD1306_WHITE);
-  display.setCursor(0,0);              // top-left corner
-  display.println(F("Hello, OLED!"));
-  display.display();  
+  display.setCursor(0, 0);
+  display.display();
 }
 
 void Debug::displayTask() {

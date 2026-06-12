@@ -61,7 +61,6 @@ public:
     // ---- Sensor Printouts ----
     void printDistanceSensors();
     void printTargetSensors();
-    void printUltrasoundSensors();
     void printInductive();
     void printSwitch();
     void printAcceleration();

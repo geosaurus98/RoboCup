@@ -66,7 +66,6 @@ private:
 public:
     void updateGoalState();
     goalState getCurrentGoalState();
-    void sabotage();
     void resetAvoidanceMode();  // Reset wall avoidance state
 
     const char* goalStateToString(goalState currentGoalState) {

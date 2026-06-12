@@ -72,10 +72,7 @@ void DriveStateController::updateDriveState() {
         case detectionState::homeBase:
         {
             static bool at45 = false;
-            static bool backedUp = false;
             static bool gateOpened = false;
-            static bool forwardDone = false;
-            static bool reverseDone = false;
             ColourType homeColor = homing.getHomeColour();
             
             static unsigned long actionStartTime = 0;
@@ -87,10 +84,7 @@ void DriveStateController::updateDriveState() {
                 currentDriveState = driveState::Normal;
                 // Reset state for next time
                 at45 = false;
-                backedUp = false;
                 gateOpened = false;
-                forwardDone = false;
-                reverseDone = false;
                 actionStartTime = 0;
                 break;
             }
@@ -98,18 +92,16 @@ void DriveStateController::updateDriveState() {
 
             depositing = true;
             int targetHeading;
-            if (homeColor == ColourType::blue)
+            if (homeColor == ColourType::blue) {
                 if (START_HEADING == 0)
                     targetHeading = -45;
-                else {
+                else
                     targetHeading = 45;
-                }
-            else {
+            } else {
                 if (START_HEADING == 0)
                     targetHeading = 45;
-                else {
+                else
                     targetHeading = -45;
-                }
             }
             
             int currentHeading = navigation.getCurrentHeading();
@@ -229,14 +221,7 @@ void DriveStateController::updateDriveState() {
             currentDriveState = driveState::Normal;
             break;
         default:
-            // Check if we're in gotoHeading mode
-            auto currentGoalState = goalStateController.getCurrentGoalState();
-            if (currentGoalState == goalState::gotoHeading) {
-                // Use normal drive with PID navigation control
-                currentDriveState = driveState::Normal;
-            } else {
-                currentDriveState = driveState::Normal;
-            }
+            currentDriveState = driveState::Normal;
             break;
     }
 }
