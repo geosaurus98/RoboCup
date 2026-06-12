@@ -1,162 +1,212 @@
-# Autonomous Sorting Robot
+# RoboCup Autonomous Sorting Robot
 
-An embedded robotics system designed to autonomously navigate, detect objects, and sort them based on colour and weight. Built using Arduino-compatible hardware with a modular architecture and task-based scheduling.
+![Platform](https://img.shields.io/badge/platform-Teensy%204.0-blue)
+![Framework](https://img.shields.io/badge/framework-Arduino-green)
+![PlatformIO](https://img.shields.io/badge/build-PlatformIO-orange)
 
----
-
-## Features
-
-- Autonomous navigation with obstacle avoidance
-- Colour detection and classification
-- Weight-based sorting mechanism
-- Finite State Machine (FSM) for behaviour control
-- Task scheduling using cooperative multitasking
-- Homing capability (return-to-base)
-- Ultrasound-based distance sensing
-- Bluetooth communication
-- Fail-safe detection
-- Button-controlled start/stop with debounce logic
-- Startup buzzer melody
+An autonomous embedded robot designed and built for the University of Canterbury RoboCup competition. The robot navigates an arena, classifies objects by material (metal vs. non-metal), sorts them using a servo-driven mechanism, and deposits them at the correct coloured base — all without human input.
 
 ---
 
-## System Architecture
+## Table of Contents
 
-The system is divided into modular components, each responsible for a specific subsystem:
+- [Overview](#overview)
+- [Hardware](#hardware)
+- [Software Architecture](#software-architecture)
+- [State Machine Design](#state-machine-design)
+- [Task Scheduling](#task-scheduling)
+- [File Structure](#file-structure)
+- [Setup](#setup)
+- [Bluetooth Interface](#bluetooth-interface)
+- [Authors](#authors)
 
-- **Movement** – Motor control and driving logic
-- **Sensors** – General sensor handling
-- **Ultrasound** – Distance measurement
-- **Obstacle Detection** – Real-time obstacle identification
-- **Navigation** – Path planning and obstacle avoidance
-- **Sorting** – Object handling and classification
-- **Colour** – Colour detection
-- **Weight Detection** – Load cell reading and classification
-- **FSM** – High-level decision making
-- **Controller** – Behaviour coordination
-- **Homing** – Return-to-base logic
-- **Bluetooth** – Wireless communication
-- **Fail-Safe** – Error and safety handling
-- **Debug** – Serial and LED debugging tools
+---
 
-The system runs using a task scheduler to simulate parallel execution.
+## Overview
+
+The robot operates as a closed-loop autonomous system. On startup it reads the colour sensor to identify its home base, then begins navigating the arena using a combination of TOF distance sensors, ultrasonic sensors, and an IMU. Objects are ingested by a spinning harvester and classified by an inductive proximity sensor — metal objects are deposited at the home base while non-metal objects are rejected. A PID controller manages heading correction and wall-following behaviour, and a three-layer FSM coordinates high-level decision making.
+
+Key capabilities:
+
+- Obstacle avoidance and corridor navigation using 9 distance sensors
+- IMU-based heading control with PID correction
+- Inductive metal detection for object classification
+- Servo-controlled sorting arms and deposit gate
+- Colour-based home/enemy base identification
+- Timed return-to-base with priority logic
+- IMU gravity-based stuck detection with Bluetooth-tunable thresholds
+- Non-blocking cooperative multitasking via `TaskScheduler`
+
+---
+
+## Hardware
+
+| Component | Part |
+| --- | --- |
+| Microcontroller | Teensy 4.0 |
+| IMU | Adafruit BNO055 (heading, gravity, acceleration) |
+| Object detection | VL53L1X TOF sensors ×4 (paired differential reading) |
+| Wall detection | VL53L0X TOF sensors ×4 + 1 rear |
+| Ultrasonic ranging | HC-SR04 ×4 (ISR-driven) |
+| Colour sensing | TCS34725 (base identification) |
+| IO expansion | SparkFun SX1509 (limit switches, XSHUT pins) |
+| Display | SSD1306 128×64 OLED |
+| Drive | Brushed DC motors via PWM ESCs |
+| Sorting mechanism | 2× servo arms + 1× gate servo |
+| Harvester | Brushed DC motor via ESC |
+| Metal detection | Inductive proximity sensor |
+| Wireless | Bluetooth UART (Serial7, 9600 baud) |
+| Indicators | RGB LED + buzzer |
+
+---
+
+## Software Architecture
+
+The codebase is divided into single-responsibility modules, each with its own `.cpp` / `.hpp` pair:
+
+| Module | Role |
+| --- | --- |
+| `main` | Task scheduler setup, button handling, startup melody |
+| `sensors` | Aggregates all sensor reads, filtering, and IMU smoothing |
+| `movement` | Motor PWM output, harvester, servo arm and gate control |
+| `controller` | PID error and turn direction calculation |
+| `fsm` | Three-layer state machine (Goal / Detection / Drive) |
+| `navigation` | IMU heading tracking and desired-heading management |
+| `obstacleDetection` | Wall proximity, corridor detection, ramp detection |
+| `weightDetection` | Object detection via paired TOF differential readings |
+| `sorting` | Sorting FSM — detect, position, classify, deposit/drop, clear |
+| `homing` | Colour-based base identification and return-to-base logic |
+| `colour` | TCS34725 reading and colour classification |
+| `ultrasound` | Non-blocking ISR-driven HC-SR04 measurement |
+| `failSafe` | IMU-based stuck detection and reverse-count escape logic |
+| `bluetooth` | Command parsing and live parameter tuning over UART |
+| `debug` | Serial telemetry, OLED rendering, RGB LED state output |
+
+---
+
+## State Machine Design
+
+The robot's behaviour is governed by three independent state machines that run every cycle:
+
+### Goal State
+
+Controls the robot's current high-level objective:
+
+| State | Behaviour |
+| --- | --- |
+| `pickupWeight` | Steer toward a detected object using TOF sensor error |
+| `gotoHeading` | Navigate to a target compass heading via PID |
+| `avoidWall` | Wall-follow and clear obstacles |
+
+### Detection State
+
+Tracks what the sensor array is currently observing:
+
+| State | Trigger |
+| --- | --- |
+| `scanning` | Default — no significant detection |
+| `weightDetectedFront` | Front TOF pair differential exceeds threshold |
+| `weightDetectedSide` | Side TOF pair differential exceeds threshold |
+| `wallClose` | Any distance sensor below minimum safe distance |
+| `collision` | Front bumper switch triggered |
+| `homeBase` | Colour sensor identifies home base colour |
+
+### Drive State
+
+Determines the physical movement command sent to the motors:
+
+`Normal` · `Forward` · `Reverse` · `SlowReverse` · `Rotate` · `TurnLeft` · `TurnRight` · `Stop`
 
 ---
 
 ## Task Scheduling
 
-The robot uses the `TaskScheduler` library to run tasks at fixed intervals:
+All subsystems run as non-blocking tasks via the `TaskScheduler` library:
 
-| Task          | Interval (ms) |
-|---------------|---------------|
-| Sensors       | 30            |
-| Movement      | 50            |
-| Debug         | 50            |
-| State Machine | 25            |
-| Ultrasound    | 1             |
-| Navigation    | 50            |
-| Sorting       | 150           |
-| Colour        | 500           |
-
-This allows responsive, non-blocking behaviour across all subsystems.
-
----
-
-## Control Logic
-
-The robot starts and stops using a physical button:
-
-- Press and hold (>300 ms) → Toggle start/stop
-- Debounce protection prevents false triggers
-- LED indicates robot state
-
-````cpp
-// Example from main.cpp
-if (buttonHeld > 300) {
-    robotRunning = !robotRunning;
-}
-````
-
----
-
-## Finite State Machine (FSM)
-
-The FSM controls the robot's behaviour, including:
-
-- Searching for objects
-- Navigating the environment
-- Detecting and classifying objects
-- Sorting objects by colour and weight
-- Returning to base
-
-This ensures structured and predictable operation.
-
----
-
-## Hardware Overview
-
-Typical components used:
-
-- Microcontroller (Arduino / Teensy)
-- DC motors + motor driver
-- Ultrasonic sensor (e.g. HC-SR04)
-- Colour sensor
-- Load cell / weight sensor
-- Servo / actuator for sorting
-- Push button + LED indicator
-- Buzzer
-- Bluetooth module
+| Task | Interval | Purpose |
+| --- | --- | --- |
+| Sensors | 30 ms | Read and filter all sensor inputs |
+| State machine | 25 ms | Update all three FSMs |
+| Movement | 50 ms | Apply PID output to motors |
+| Navigation | 50 ms | Update heading from IMU |
+| Debug | 50 ms | Serial output and OLED refresh |
+| Sorting | 150 ms | Run sorting FSM |
+| Ultrasound | 1 ms | Trigger and read HC-SR04 sensors |
+| Colour | 500 ms | Read base colour sensor |
 
 ---
 
 ## File Structure
 
-````
-├── main.cpp
-├── bluetooth.cpp / .hpp
-├── colour.cpp / .hpp
-├── controller.cpp / .hpp
-├── debug.cpp / .hpp
-├── failSafe.cpp / .hpp
-├── fsm.cpp / .hpp
-├── homing.cpp / .hpp
-├── movement.cpp / .hpp
-├── navigation.cpp / .hpp
-├── obstacleDetection.cpp / .hpp
-├── sensors.cpp / .hpp
-├── sorting.cpp / .hpp
-├── ultrasound.cpp / .hpp
-└── weightDetection.cpp / .hpp
-````
+```text
+RoboCup/
+├── src/
+│   ├── main.cpp                  # Entry point, scheduler, button logic
+│   ├── sensors.cpp / .hpp        # All sensor aggregation and filtering
+│   ├── movement.cpp / .hpp       # Motor and servo control
+│   ├── controller.cpp / .hpp     # PID controller
+│   ├── fsm.cpp / .hpp            # Goal, detection, and drive state machines
+│   ├── navigation.cpp / .hpp     # Heading tracking
+│   ├── obstacleDetection.cpp     # Wall and obstacle logic
+│   ├── weightDetection.cpp       # Object detection logic
+│   ├── sorting.cpp / .hpp        # Sorting mechanism FSM
+│   ├── homing.cpp / .hpp         # Base detection and return logic
+│   ├── colour.cpp / .hpp         # Colour sensor
+│   ├── ultrasound.cpp / .hpp     # Ultrasonic sensors
+│   ├── failSafe.cpp / .hpp       # Stuck detection
+│   ├── bluetooth.cpp / .hpp      # Wireless command interface
+│   └── debug.cpp / .hpp          # Telemetry and display
+├── include/                      # Shared headers
+└── platformio.ini                # Build configuration
+```
 
 ---
 
-## Setup & Installation
+## Setup
+
+**Requirements:** [PlatformIO](https://platformio.org/) with VS Code
 
 1. Clone the repository:
-````bash
-   git clone <your-repo-url>
-````
-2. Open the project in Arduino IDE or PlatformIO
-3. Install required libraries:
-   - `TaskScheduler`
-4. Upload to your microcontroller
+
+   ```bash
+   git clone https://github.com/geosaurus98/RoboCup.git
+   cd RoboCup
+   ```
+
+2. Open the folder in VS Code with the PlatformIO extension installed.
+
+3. All dependencies are fetched automatically from `platformio.ini`:
+
+   | Library | Purpose |
+   | --- | --- |
+   | `TaskScheduler` | Cooperative task scheduling |
+   | `VL53L0X` / `VL53L1X` | TOF distance sensing |
+   | `Adafruit BNO055` | IMU (heading, gravity, accel) |
+   | `Adafruit TCS34725` | Colour sensing |
+   | `Adafruit SSD1306` + `GFX` | OLED display |
+   | `FastLED` | RGB LED control |
+   | `SparkFun SX1509` | IO expander |
+   | `CircularBuffer` | Sensor value filtering |
+
+4. Select the `teensy40` environment and click **Upload**.
 
 ---
 
-## Usage
+## Bluetooth Interface
 
-1. Power the robot
-2. Press and hold the button to start
-3. The robot will:
-   - Navigate the environment
-   - Detect objects
-   - Sort based on colour and weight
-4. Hold the button again to stop
+Connect to Serial7 at **9600 baud** to tune stuck-detection parameters at runtime:
+
+| Command | Effect |
+| --- | --- |
+| `ADD XY` / `MINUS XY` | Increase / decrease XY gravity tolerance |
+| `ADD Z` / `MINUS Z` | Increase / decrease Z gravity tolerance |
+| `ADD QUIET` / `MINUS QUIET` | Increase / decrease quiet-cycles-needed threshold |
+
+The robot responds with the updated parameter value after each command.
 
 ---
 
 ## Authors
 
-**Josh Bergerson & George Johnson & Cole Stagg**  
-University of Canterbury
+**Josh Bergerson, George Johnson & Cole Stagg**  
+Mechatronics Engineering — University of Canterbury
