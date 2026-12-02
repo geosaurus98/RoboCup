@@ -6,6 +6,12 @@
 
 An autonomous embedded robot designed and built for the University of Canterbury RoboCup competition. The robot navigates an arena, classifies objects by material (metal vs. non-metal), sorts them using a servo-driven mechanism, and deposits them at the correct coloured base — all without human input.
 
+**1st place · University of Canterbury RoboCup Competition · Team project**
+
+[Read the portfolio case study](https://george-johnson.vercel.app/projects/robocup)
+
+<img src="docs/images/final-design.webp" alt="Clanker, the team's tracked autonomous RoboCup robot, on the lab bench" width="480">
+
 ---
 
 ## Table of Contents
@@ -88,6 +94,10 @@ The codebase is divided into single-responsibility modules, each with its own `.
 
 The robot's behaviour is governed by three independent state machines that run every cycle:
 
+![The detection state classifies sensor input, the goal state selects an objective, and the drive state selects how the robot moves](docs/images/fsm-diagram.webp)
+
+On each scheduled update, the detection controller classifies the sensor inputs. The drive controller uses that detection state to choose a movement, such as reversing after a collision or turning towards a weight. The goal controller uses the detection state and other inputs, including the weight count and return-to-base timing, to choose between collecting a weight, following a heading, and avoiding a wall.
+
 ### Goal State
 
 Controls the robot's current high-level objective:
@@ -140,6 +150,8 @@ All subsystems run as non-blocking tasks via the `TaskScheduler` library:
 
 ```text
 RoboCup/
+├── docs/
+│   └── images/                   # Robot photograph and navigation FSM diagram
 ├── src/
 │   ├── main.cpp                  # Entry point, scheduler, button logic
 │   ├── sensors.cpp / .hpp        # All sensor aggregation and filtering
