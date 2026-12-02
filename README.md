@@ -16,6 +16,7 @@ An autonomous embedded robot designed and built for the University of Canterbury
 
 ## Table of Contents
 
+- [Competition Footage](#competition-footage)
 - [Overview](#overview)
 - [Hardware](#hardware)
 - [Software Architecture](#software-architecture)
@@ -25,6 +26,36 @@ An autonomous embedded robot designed and built for the University of Canterbury
 - [Setup](#setup)
 - [Bluetooth Interface](#bluetooth-interface)
 - [Authors](#authors)
+
+---
+
+## Competition Footage
+
+<a href="https://www.youtube.com/playlist?list=PLJ0cnqiOyKyM"><img src="docs/images/video-thumbnail.webp" alt="Watch the RoboCup competition playlist" width="320"></a>
+
+[Watch the full playlist on YouTube](https://www.youtube.com/playlist?list=PLJ0cnqiOyKyM)
+
+<p>
+  <a href="https://youtu.be/DAooKi4iVBo"><img src="https://i.ytimg.com/vi/DAooKi4iVBo/mqdefault.jpg" alt="Watch round 20" width="180"></a>
+  <a href="https://youtu.be/fLRJatmzkzk"><img src="https://i.ytimg.com/vi/fLRJatmzkzk/mqdefault.jpg" alt="Watch round 40" width="180"></a>
+  <a href="https://youtu.be/SVP1X-fpwyk"><img src="https://i.ytimg.com/vi/SVP1X-fpwyk/mqdefault.jpg" alt="Watch round 61" width="180"></a>
+</p>
+
+[Round 20](https://youtu.be/DAooKi4iVBo) · [Round 40](https://youtu.be/fLRJatmzkzk) · [Round 61](https://youtu.be/SVP1X-fpwyk)
+
+<p>
+  <a href="https://youtu.be/eTkOs81MGOg"><img src="https://i.ytimg.com/vi/eTkOs81MGOg/mqdefault.jpg" alt="Watch round 72" width="180"></a>
+  <a href="https://youtu.be/M7_ww2779VY"><img src="https://i.ytimg.com/vi/M7_ww2779VY/mqdefault.jpg" alt="Watch round 77" width="180"></a>
+  <a href="https://youtu.be/xzZgLHM4QYU"><img src="https://i.ytimg.com/vi/xzZgLHM4QYU/mqdefault.jpg" alt="Watch round 80" width="180"></a>
+</p>
+
+[Round 72](https://youtu.be/eTkOs81MGOg) · [Round 77](https://youtu.be/M7_ww2779VY) · [Round 80](https://youtu.be/xzZgLHM4QYU)
+
+<p>
+  <a href="https://youtu.be/pivgFha7fCQ"><img src="https://i.ytimg.com/vi/pivgFha7fCQ/mqdefault.jpg" alt="Watch round 81" width="180"></a>
+</p>
+
+[Round 81](https://youtu.be/pivgFha7fCQ)
 
 ---
 
@@ -151,7 +182,7 @@ All subsystems run as non-blocking tasks via the `TaskScheduler` library:
 ```text
 RoboCup/
 ├── docs/
-│   └── images/                   # Robot photograph and navigation FSM diagram
+│   └── images/                   # Robot photograph, FSM diagram and playlist thumbnail
 ├── src/
 │   ├── main.cpp                  # Entry point, scheduler, button logic
 │   ├── sensors.cpp / .hpp        # All sensor aggregation and filtering
